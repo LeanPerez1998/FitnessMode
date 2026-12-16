@@ -1,0 +1,25 @@
+import { PERIOD_STRATEGIES } from '@fz/domain';
+import { z } from 'zod';
+
+const schema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('production'),
+    DATABASE_URL: z.string().min(1),
+    APP_SECRET: z.string().min(32),
+    WEB_URL: z.url().transform((u) => u.replace(/\/$/, '')),
+    PORT: z.coerce.number().default(4000),
+    TIME_ZONE: z.string().default('America/Montevideo'),
+    LICENSE_PERIOD: z.enum(PERIOD_STRATEGIES).default('calendar_month'),
+    LICENSE_COUNT_NEVER_SIGNED_IN: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+    RESEND_API_KEY: z.string().optional(),
+    MAIL_FROM: z.string().optional(),
+  });
+
+export type Config = z.infer<typeof schema>;
+export const CONFIG = Symbol('CONFIG');
+
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) throw new Error(`Configuración inválida:\n${z.prettifyError(parsed.error)}`);
+  return parsed.data;
+}

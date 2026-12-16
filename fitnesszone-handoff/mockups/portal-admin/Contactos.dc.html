@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portal · Contactos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F8F9FA; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-wrap: wrap; align-items: stretch">
+  <div style="flex: 1 1 248px; max-width: 100%"><dc-import name="Sidebar" active="Contactos" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 32px; letter-spacing: -0.5px">Contactos</h1>
+        <span style="font-size: 14px; color: #5F6368">Personas y empresas interesadas, hasta que se convierten en usuarios</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Importar CSV</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: linear-gradient(90deg, #4F6BFF, #9B5CFF); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Nuevo contacto</button>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #1F1F1F; background: #1F1F1F; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 500">Todos los orígenes</button>
+      <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; color: #3C4043; font: inherit; font-size: 14px; font-weight: 500">Instagram</button>
+      <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; color: #3C4043; font: inherit; font-size: 14px; font-weight: 500">WhatsApp</button>
+      <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; color: #3C4043; font: inherit; font-size: 14px; font-weight: 500">Web</button>
+      <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; color: #3C4043; font: inherit; font-size: 14px; font-weight: 500">Referido</button>
+      <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; color: #3C4043; font: inherit; font-size: 14px; font-weight: 500">Solo empresas</button>
+    </div>
+
+    <div style="display: flex; gap: 14px; overflow-x: auto; padding-bottom: 8px; align-items: flex-start">
+      <sc-for list="{{cols}}" as="col" hint-placeholder-count="5">
+        <section style="flex: 1 0 220px; min-width: 220px; background: #ECEFF1; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 6px">
+            <h2 style="margin: 0; font-size: 14px; font-weight: 600">{{col.name}}</h2>
+            <span style="font-size: 13px; color: #5F6368; font-weight: 600">{{col.count}}</span>
+          </div>
+          <sc-for list="{{col.cards}}" as="c" hint-placeholder-count="2">
+            <article style="background: #FFFFFF; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+              <div style="display: flex; align-items: center; gap: 8px">
+                <span style="font-weight: 600; font-size: 14px; flex: 1">{{c.name}}</span>
+                <sc-if value="{{c.company}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; background: #E8EAF6; color: #3949AB; padding: 2px 8px; border-radius: 8px">Empresa</span></sc-if>
+              </div>
+              <span style="font-size: 13px; color: #5F6368">{{c.origin}} · {{c.interest}}</span>
+              <span style="font-size: 13px; display: flex; align-items: center; gap: 6px; color: #3C4043"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E37400" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v4l3 2"></path></svg>{{c.next}}</span>
+              <div style="display: flex; gap: 6px; padding-top: 2px">
+                <button aria-label="{{c.callAria}}" style="width: 36px; height: 36px; border-radius: 18px; border: 1px solid #DADCE0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 005 5l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"></path></svg></button>
+                <sc-if value="{{c.canMove}}" hint-placeholder-val="{{ true }}">
+                  <button onClick="{{c.move}}" style="flex: 1; height: 36px; border-radius: 18px; border: 0; background: #F1F3F4; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{c.moveLabel}}</button>
+                </sc-if>
+              </div>
+            </article>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+    <span style="font-size: 13px; color: #5F6368">Al pasar a Cliente se crea el usuario (o la cuenta de empresa) y se conserva todo el historial del contacto.</span>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { items: [
+      { id: 1, name: 'Romina Castro', origin: 'Instagram', interest: 'Plan individual', next: 'Responder hoy', stage: 0 },
+      { id: 2, name: 'Estudio Contable Norte', origin: 'Web', interest: '25 licencias', next: 'Enviar propuesta', stage: 0, company: true },
+      { id: 3, name: 'Gonzalo Ríos', origin: 'WhatsApp', interest: 'Sesiones 1:1', next: 'Llamar mañana 10:00', stage: 1 },
+      { id: 4, name: 'Daniela Pérez', origin: 'Referido', interest: 'Yoga on-demand', next: 'Seguimiento vie.', stage: 1 },
+      { id: 5, name: 'Martín Pereira', origin: 'Web', interest: 'Evaluación inicial', next: 'Hoy 10:00 con Diego', stage: 2 },
+      { id: 6, name: 'Clínica Sur', origin: 'Evento', interest: 'Pausa activa', next: 'Hoy 16:00', stage: 3, company: true },
+      { id: 7, name: 'Sabrina Olivera', origin: 'Instagram', interest: '8 clases', next: 'Prueba vence 10/12', stage: 3 },
+      { id: 8, name: 'Empresa Andes', origin: 'Referido', interest: '50 licencias', next: 'Renovación marzo', stage: 4, company: true }
+    ] };
+  }
+  renderVals() {
+    const names = ['Nuevo', 'Contactado', 'Llamada agendada', 'En prueba', 'Cliente'];
+    const items = this.state.items;
+    const cols = names.map((name, i) => {
+      const cards = items.filter((c) => c.stage === i).map((c) => ({ ...c, company: !!c.company,
+        callAria: 'Agendar llamada con ' + c.name,
+        canMove: i < names.length - 1,
+        moveLabel: i === names.length - 2 ? 'Convertir en cliente' : 'Pasar a ' + names[i + 1],
+        move: () => this.setState({ items: items.map((x) => x.id === c.id ? { ...x, stage: x.stage + 1 } : x) }) }));
+      return { name, count: cards.length, cards };
+    });
+    return { cols };
+  }
+}
+</script>
+</body>
+</html>

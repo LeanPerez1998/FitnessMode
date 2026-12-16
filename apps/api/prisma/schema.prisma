@@ -1,0 +1,191 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  COMPANY_ADMIN
+  TEACHER
+  ADMIN
+  SUPPORT
+}
+
+enum UserStatus {
+  INVITED
+  PENDING_VERIFICATION
+  ENABLED
+  SUSPENDED
+  DISABLED
+}
+
+enum Level {
+  NONE
+  VIEW
+  EDIT
+  APPROVE
+}
+
+enum TokenPurpose {
+  VERIFY
+  RESET
+  INVITE
+}
+
+model User {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  email             String        @unique
+  name              String?
+  passwordHash      String?
+  status            UserStatus
+  emailVerifiedAt   DateTime?     @db.Timestamptz
+  acceptedTermsAt   DateTime?     @db.Timestamptz
+  fitnessDeclaredAt DateTime?     @db.Timestamptz
+  totpSecret        String?
+  totpConfirmedAt   DateTime?     @db.Timestamptz
+  totpLastStep      Int           @default(0)
+  createdAt         DateTime      @default(now()) @db.Timestamptz
+  roles             UserRole[]
+  sessions          Session[]
+  tokens            EmailToken[]
+  assignments       Assignment[]
+  companyAdmin      CompanyAdmin?
+  auditLogs         AuditLog[]
+}
+
+model UserRole {
+  userId String @db.Uuid
+  role   Role
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+}
+
+model RolePermission {
+  role   Role
+  module String
+  level  Level
+
+  @@id([role, module])
+}
+
+model Session {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  userId      String    @db.Uuid
+  refreshHash String    @unique
+  mfaPassedAt DateTime? @db.Timestamptz
+  mfaAttempts Int       @default(0)
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  expiresAt   DateTime  @db.Timestamptz
+  revokedAt   DateTime? @db.Timestamptz
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model EmailToken {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  userId    String       @db.Uuid
+  purpose   TokenPurpose
+  tokenHash String       @unique
+  expiresAt DateTime     @db.Timestamptz
+  usedAt    DateTime?    @db.Timestamptz
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime @db.Timestamptz
+}
+
+// Solo se agrega: un trigger rechaza UPDATE y DELETE.
+model AuditLog {
+  id       String   @id @default(uuid(7)) @db.Uuid
+  at       DateTime @default(now()) @db.Timestamptz
+  actorId  String?  @db.Uuid
+  action   String
+  entity   String
+  entityId String
+  before   Json?
+  after    Json?
+  reason   String?
+  actor    User?    @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([at])
+  @@index([entity, entityId])
+}
+
+model Company {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  name         String
+  taxId        String         @unique
+  country      String
+  currency     String
+  billingEmail String
+  paymentTerms String?
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+  contract     Contract?
+  licenses     License[]
+  assignments  Assignment[]
+  admins       CompanyAdmin[]
+}
+
+model Contract {
+  companyId       String    @id @db.Uuid
+  planName        String
+  pricePerLicense Decimal?  @db.Decimal(12, 2)
+  startsOn        DateTime  @db.Date
+  endsOn          DateTime? @db.Date
+  autoRenew       Boolean
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+}
+
+model CompanyAdmin {
+  userId    String  @id @db.Uuid
+  companyId String  @db.Uuid
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
+
+  @@index([companyId])
+}
+
+model License {
+  id          String       @id @default(uuid(7)) @db.Uuid
+  companyId   String       @db.Uuid
+  firstUsedAt DateTime?    @db.Timestamptz
+  heldUntil   DateTime?    @db.Timestamptz
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  assignments Assignment[]
+
+  @@index([companyId])
+}
+
+// Índices únicos parciales en la migración: una asignación activa por usuario y por licencia.
+model Assignment {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  companyId      String    @db.Uuid
+  licenseId      String    @db.Uuid
+  userId         String    @db.Uuid
+  createdAt      DateTime  @db.Timestamptz
+  firstSignInAt  DateTime? @db.Timestamptz
+  endedAt        DateTime? @db.Timestamptz
+  countsAsChange Boolean   @default(false)
+  blockedUntil   DateTime? @db.Timestamptz
+  company        Company   @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  license        License   @relation(fields: [licenseId], references: [id], onDelete: Restrict)
+  user           User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([companyId, endedAt])
+  @@index([userId])
+  @@index([licenseId])
+}

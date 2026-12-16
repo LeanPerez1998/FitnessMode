@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Agenda y reserva</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+.noscroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div class="noscroll" style="flex: 1; overflow-y: auto; padding: 24px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.4px">Agenda</h1>
+      <button aria-label="Filtros" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid #DADCE0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"></path></svg>
+      </button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <button onClick="{{d.pick}}" style="{{d.style}}">
+          <span style="font-size: 12px; opacity: .8">{{d.dow}}</span>
+          <span style="font-size: 17px; font-weight: 600">{{d.num}}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="display: flex; gap: 8px">
+      <span style="height: 32px; padding: 0 14px; border-radius: 16px; background: #1F1F1F; color: #FFFFFF; font-size: 13px; font-weight: 500; display: flex; align-items: center">En vivo</span>
+      <span style="height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #DADCE0; font-size: 13px; font-weight: 500; display: flex; align-items: center">Mañana</span>
+      <span style="height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #DADCE0; font-size: 13px; font-weight: 500; display: flex; align-items: center">Tarde</span>
+      <span style="height: 32px; padding: 0 14px; border-radius: 16px; border: 1px solid #DADCE0; font-size: 13px; font-weight: 500; display: flex; align-items: center">Noche</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{classes}}" as="c" hint-placeholder-count="5">
+        <button onClick="{{c.open}}" style="display: flex; gap: 14px; align-items: center; text-align: left; padding: 14px 16px; border-radius: 20px; border: 1px solid #EEF0F2; background: #FFFFFF; font: inherit; color: inherit; cursor: pointer">
+          <div style="width: 52px; display: flex; flex-direction: column">
+            <span style="font-weight: 600; font-size: 16px">{{c.time}}</span>
+            <span style="font-size: 12px; color: #5F6368">{{c.dur}}</span>
+          </div>
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 3px">
+            <span style="font-weight: 600; font-size: 15px">{{c.name}}</span>
+            <span style="font-size: 13px; color: #5F6368">{{c.teacher}} · {{c.level}}</span>
+          </div>
+          <span style="{{c.tagStyle}}">{{c.tag}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <nav style="height: 80px; border-top: 1px solid #EEF0F2; display: flex; justify-content: space-around; align-items: center; padding-bottom: 8px; background: #FFFFFF">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5F6368">
+      <span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4z"></path></svg></span>Inicio</a>
+    <a href="Agenda.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #1F1F1F">
+      <span style="width: 56px; height: 30px; border-radius: 15px; background: #E8EAF6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></span>Agenda</a>
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5F6368">
+      <span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9v6l5-3z"></path></svg></span>Biblioteca</a>
+    <a href="Planes.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5F6368">
+      <span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>Perfil</a>
+  </nav>
+
+  <sc-if value="{{sheetOpen}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; background: rgba(32,33,36,.32); display: flex; flex-direction: column; justify-content: flex-end">
+      <button onClick="{{close}}" aria-label="Cerrar" style="flex: 1; border: 0; background: transparent; cursor: pointer"></button>
+      <div style="background: #FFFFFF; border-radius: 28px 28px 0 0; padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 18px">
+        <div style="width: 36px; height: 4px; border-radius: 2px; background: #DADCE0; align-self: center"></div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 13px; color: #5F6368">Jueves 3 · 19:00 – 19:45</span>
+          <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 24px">Yoga Flow</span>
+          <span style="font-size: 14px; color: #5F6368">Prof. Ana · Nivel intermedio</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+          <div style="background: #F1F3F4; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5F6368">Cupos</span><span style="font-weight: 600; font-size: 15px">4 libres</span></div>
+          <div style="background: #F1F3F4; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5F6368">Consume</span><span style="font-weight: 600; font-size: 15px">1 crédito</span></div>
+          <div style="background: #F1F3F4; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #5F6368">Necesitás</span><span style="font-weight: 600; font-size: 15px">Mat</span></div>
+        </div>
+        <span style="font-size: 13px; color: #5F6368">Te quedan 5 de 8 créditos. Podés cancelar sin costo hasta 4 h antes.</span>
+        <button onClick="{{confirm}}" style="{{ctaStyle}}">{{cta}}</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { day: 3, sheetOpen: true, done: false }; }
+  renderVals() {
+    const dows = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+    const days = dows.map((dow, i) => {
+      const num = 30 + i > 30 ? i : 30;
+      const n = i === 0 ? 30 : i;
+      const on = this.state.day === n;
+      return { dow, num: n, pick: () => this.setState({ day: n }),
+        style: 'height: 60px; border-radius: 18px; border: 0; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; ' + (on ? 'background: #1F1F1F; color: #FFFFFF' : 'background: #F1F3F4; color: #1F1F1F') };
+    });
+    const tag = (t) => t === 'Reservada' ? 'background: #E8EAF6; color: #3949AB' : t === 'Completa' ? 'background: #F1F3F4; color: #5F6368' : 'background: #E6F4EA; color: #1E6B34';
+    const classes = [
+      { time: '07:00', dur: '30 min', name: 'Movilidad matinal', teacher: 'Prof. Carla', level: 'Inicial', tag: '8 cupos' },
+      { time: '12:30', dur: '25 min', name: 'Fuerza tren superior', teacher: 'Prof. Martín', level: 'Intermedio', tag: 'Completa' },
+      { time: '18:00', dur: '30 min', name: 'HIIT Express', teacher: 'Prof. Lucas', level: 'Avanzado', tag: '6 cupos' },
+      { time: '19:00', dur: '45 min', name: 'Yoga Flow', teacher: 'Prof. Ana', level: 'Intermedio', tag: this.state.done ? 'Reservada' : '4 cupos' },
+      { time: '20:30', dur: '50 min', name: 'Pilates Mat', teacher: 'Prof. Carla', level: 'Todos', tag: '2 cupos' }
+    ].map((c) => ({ ...c, open: () => this.setState({ sheetOpen: true }),
+      tagStyle: 'flex: none; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 12px; ' + tag(c.tag) }));
+    const done = this.state.done;
+    return { days, classes, sheetOpen: this.state.sheetOpen,
+      close: () => this.setState({ sheetOpen: false }),
+      confirm: () => done ? this.setState({ sheetOpen: false }) : this.setState({ done: true }),
+      cta: done ? 'Reservada · Agregar al calendario' : 'Confirmar reserva',
+      ctaStyle: 'height: 52px; border-radius: 26px; border: 0; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; ' + (done ? 'background: #E8EAF6; color: #3949AB' : 'background: #1F1F1F; color: #FFFFFF') };
+  }
+}
+</script>
+</body>
+</html>

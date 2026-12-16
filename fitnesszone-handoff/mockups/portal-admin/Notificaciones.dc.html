@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portal · Notificaciones</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F8F9FA; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-wrap: wrap; align-items: stretch">
+  <div style="flex: 1 1 248px; max-width: 100%"><dc-import name="Sidebar" active="Notificaciones" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 32px; letter-spacing: -0.5px">Notificaciones</h1>
+      <span style="font-size: 14px; color: #5F6368">Mensajes manuales a un segmento y avisos automáticos del app</span>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <section style="flex: 1.5 1 420px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Nueva notificación</h2>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; color: #5F6368">Canales</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{channels}}" as="c" hint-placeholder-count="3">
+              <button aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="{{c.style}}">{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5F6368">Destinatarios<select style="height: 44px; border-radius: 14px; border: 1px solid #DADCE0; padding: 0 12px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F1F1F"><option>Inactivos hace más de 14 días ([N] usuarios)</option><option>Todos los usuarios habilitados</option><option>Plan Ilimitado mensual</option><option>Empleados de Empresa Andes</option><option>Usuarios elegidos…</option></select></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5F6368">Título<input value="{{title}}" onInput="{{setTitle}}" style="height: 44px; border-radius: 14px; border: 1px solid #DADCE0; padding: 0 12px; font: inherit; font-size: 14px; color: #1F1F1F"></label>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5F6368">Mensaje<textarea value="{{body}}" onInput="{{setBody}}" rows="3" style="border-radius: 14px; border: 1px solid #DADCE0; padding: 10px 12px; font: inherit; font-size: 14px; color: #1F1F1F; resize: vertical"></textarea></label>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px">
+          <label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5F6368">Al tocarla abre<select style="height: 44px; border-radius: 14px; border: 1px solid #DADCE0; padding: 0 12px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F1F1F"><option>Agenda de clases</option><option>Inicio</option><option>Planes</option><option>Un video</option></select></label>
+          <label style="flex: 1 1 160px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #5F6368">Envío<select style="height: 44px; border-radius: 14px; border: 1px solid #DADCE0; padding: 0 12px; font: inherit; font-size: 14px; background: #FFFFFF; color: #1F1F1F"><option>Programado · mar 8, 08:00</option><option>Ahora</option></select></label>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end">
+          <button style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Guardar borrador</button>
+          <button style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: linear-gradient(90deg, #4F6BFF, #9B5CFF); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Programar envío</button>
+        </div>
+      </section>
+
+      <section aria-label="Vista previa en el teléfono" style="flex: 0 1 300px; min-width: 260px; background: #1F1F1F; border-radius: 40px; padding: 14px; box-sizing: border-box">
+        <div style="background: linear-gradient(160deg, #3949AB, #7B1FA2); border-radius: 28px; height: 460px; padding: 56px 14px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+          <span style="text-align: center; color: #FFFFFF; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 44px; font-weight: 600">8:00</span>
+          <span style="text-align: center; color: rgba(255,255,255,.85); font-size: 13px; padding-bottom: 16px">martes 8 de diciembre</span>
+          <div style="background: rgba(255,255,255,.92); border-radius: 20px; padding: 12px 14px; display: flex; gap: 10px">
+            <span style="width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #4F6BFF, #9B5CFF); flex: none; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 12h3l2-5 4 10 2-5h5"></path></svg></span>
+            <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span style="font-size: 11px; color: #5F6368">FITNESSZONE · ahora</span>
+              <span style="font-size: 14px; font-weight: 600">{{title}}</span>
+              <span style="font-size: 13px; color: #3C4043">{{body}}</span>
+            </span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 8px 20px 12px; display: flex; flex-direction: column">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600; padding: 14px 0 8px">Automáticas</h2>
+        <sc-for list="{{autos}}" as="a" hint-placeholder-count="6">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid #EEF0F2">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{a.name}}</span><span style="font-size: 12px; color: #5F6368">{{a.when}}</span></span>
+            <button style="height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Editar texto</button>
+            <button role="switch" aria-checked="{{a.on}}" aria-label="{{a.aria}}" onClick="{{a.toggle}}" style="{{a.track}}"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,.25)"></span></button>
+          </div>
+        </sc-for>
+      </section>
+      <section style="flex: 1 1 380px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 8px 20px 12px; display: flex; flex-direction: column">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600; padding: 14px 0 8px">Enviadas</h2>
+        <sc-for list="{{sent}}" as="s" hint-placeholder-count="4">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid #EEF0F2">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{s.title}}</span><span style="font-size: 12px; color: #5F6368">{{s.meta}}</span></span>
+            <span style="font-size: 13px; color: #3C4043; text-align: right">Abiertas {{s.open}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { title: 'Te extrañamos en clase', body: 'Esta semana hay Yoga Flow y Funcional nuevos. Reservá tu lugar con un toque.',
+      ch: { 'Push': true, 'Email': false, 'Aviso in-app': true },
+      auto: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: false } };
+  }
+  renderVals() {
+    const ch = this.state.ch;
+    const channels = Object.keys(ch).map((label) => ({ label, on: ch[label],
+      toggle: () => this.setState({ ch: { ...ch, [label]: !ch[label] } }),
+      style: 'height: 40px; padding: 0 16px; border-radius: 20px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; ' + (ch[label] ? 'background: #E8EAF6; color: #1A237E; border: 1px solid #C5CAE9' : 'background: #FFFFFF; color: #3C4043; border: 1px solid #DADCE0') }));
+    const au = this.state.auto;
+    const autos = [
+      [1, 'Bienvenida', 'Al habilitar un usuario'],
+      [2, 'Recordatorio de clase o llamada', '24 h y 15 min antes'],
+      [3, 'Plan por vencer', '3 días antes del vencimiento'],
+      [4, 'Cobro fallido', 'Al fallar un cobro, con link de pago'],
+      [5, 'Clase cancelada', 'Al cancelar, con crédito devuelto'],
+      [6, 'Video nuevo de tu profesor favorito', 'Al publicar un video']
+    ].map(([id, name, when]) => ({ name, when, on: au[id], aria: 'Activar ' + name,
+      toggle: () => this.setState({ auto: { ...au, [id]: !au[id] } }),
+      track: 'width: 44px; height: 26px; border-radius: 13px; border: 0; padding: 3px; cursor: pointer; display: flex; flex: none; ' + (au[id] ? 'background: #4F6BFF; justify-content: flex-end' : 'background: #DADCE0; justify-content: flex-start') }));
+    const sent = [
+      ['Nuevo programa: Core en 4 semanas', 'Push + email · todos · 01/12', '[%]'],
+      ['Feriado: agenda especial del 8/12', 'Push · todos · 30/11', '[%]'],
+      ['Tu plan vence en 3 días', 'Automática · 18 envíos esta semana', '[%]'],
+      ['Pausa activa: nuevo horario', 'Aviso in-app · Empresa Andes · 28/11', '[%]']
+    ].map(([title, meta, open]) => ({ title, meta, open }));
+    return { channels, autos, sent, title: this.state.title, body: this.state.body,
+      setTitle: (e) => this.setState({ title: e.target.value }),
+      setBody: (e) => this.setState({ body: e.target.value }) };
+  }
+}
+</script>
+</body>
+</html>

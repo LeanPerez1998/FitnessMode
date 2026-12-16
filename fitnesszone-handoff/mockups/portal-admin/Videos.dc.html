@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portal · Videos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F8F9FA; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-wrap: wrap; align-items: stretch">
+  <div style="flex: 1 1 248px; max-width: 100%"><dc-import name="Sidebar" active="Videos" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-direction: column; gap: 4px">
+      <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 32px; letter-spacing: -0.5px">Videos</h1>
+      <span style="font-size: 14px; color: #5F6368">Subí clases grabadas y revisá las de los profesores antes de publicarlas</span>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: stretch">
+      <label style="flex: 1 1 320px; min-width: 0; border: 2px dashed #C5CAE9; border-radius: 24px; background: #FFFFFF; padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; cursor: pointer">
+        <span style="width: 56px; height: 56px; border-radius: 28px; background: #E8EAF6; display: flex; align-items: center; justify-content: center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3949AB" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"></path></svg></span>
+        <span style="font-size: 16px; font-weight: 600">Arrastrá videos acá o elegí archivos</span>
+        <span style="font-size: 13px; color: #5F6368">MP4 o MOV, hasta 10 GB. La carga sigue aunque cambies de pantalla.</span>
+        <input type="file" accept="video/*" multiple style="position: absolute; width: 1px; height: 1px; opacity: 0">
+      </label>
+      <section style="flex: 1.4 1 380px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Subiendo y procesando</h2>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Core en 4 semanas · Semana 3.mp4</span><span style="color: #5F6368">68 %</span></div>
+          <div style="height: 6px; border-radius: 3px; background: #EEF0F2"><div style="width: 68%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #4F6BFF, #9B5CFF)"></div></div>
+          <span style="font-size: 12px; color: #5F6368">2,1 GB de 3,1 GB · quedan 4 min</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div style="display: flex; justify-content: space-between; font-size: 14px"><span>Movilidad de cadera.mov</span><span style="color: #5F6368">Generando calidades</span></div>
+          <div style="height: 6px; border-radius: 3px; background: #EEF0F2"><div style="width: 92%; height: 6px; border-radius: 3px; background: #9AA0A6"></div></div>
+          <span style="font-size: 12px; color: #5F6368">Transcodificando a 360p, 720p y 1080p</span>
+        </div>
+      </section>
+    </div>
+
+    <section style="background: #FFFFFF; border-radius: 24px; padding: 8px 20px 12px; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 14px 0 8px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Por revisar</h2>
+        <span style="font-size: 13px; font-weight: 600; background: #E8EAF6; color: #3949AB; padding: 3px 10px; border-radius: 10px">{{pendingCount}}</span>
+      </div>
+      <sc-for list="{{queue}}" as="v" hint-placeholder-count="3">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid #EEF0F2">
+          <div style="width: 128px; height: 72px; border-radius: 14px; background: linear-gradient(135deg, #C5CAE9, #E1BEE7); display: flex; align-items: center; justify-content: center; position: relative; flex: none">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+            <span style="position: absolute; right: 6px; bottom: 6px; font-size: 11px; font-weight: 600; color: #FFFFFF; background: rgba(0,0,0,.55); padding: 1px 6px; border-radius: 6px">{{v.dur}}</span>
+          </div>
+          <div style="flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+            <span style="font-size: 15px; font-weight: 600">{{v.title}}</span>
+            <span style="font-size: 13px; color: #5F6368">{{v.meta}}</span>
+            <span style="font-size: 13px; color: #3C4043">Visible para: {{v.access}}</span>
+          </div>
+          <sc-if value="{{v.pending}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; gap: 8px">
+              <button style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Ver</button>
+              <button onClick="{{v.reject}}" style="height: 40px; padding: 0 16px; border-radius: 20px; border: 1px solid #DADCE0; background: #FFFFFF; color: #B3261E; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Rechazar</button>
+              <button onClick="{{v.approve}}" style="height: 40px; padding: 0 18px; border-radius: 20px; border: 0; background: #1F1F1F; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Aprobar y publicar</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{v.decided}}" hint-placeholder-val="{{ false }}">
+            <span style="{{v.resStyle}}">{{v.result}}</span>
+          </sc-if>
+        </div>
+      </sc-for>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Publicados recientemente</h2>
+        <span style="font-size: 13px; color: #5F6368">[N] videos en la biblioteca</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px">
+        <sc-for list="{{pub}}" as="p" hint-placeholder-count="4">
+          <article style="background: #FFFFFF; border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+            <div style="{{p.thumb}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg></div>
+            <div style="padding: 12px 14px; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 14px; font-weight: 600">{{p.title}}</span>
+              <span style="font-size: 12px; color: #5F6368">{{p.meta}}</span>
+            </div>
+          </article>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { res: {} }; }
+  renderVals() {
+    const res = this.state.res;
+    const queue = [
+      [1, 'HIIT sin saltos · 25 min', 'Diego R. · HIIT · nivel inicial · subido hoy', 'Ilimitado, Solo on-demand', '25:10'],
+      [2, 'Pilates con banda elástica', 'Lucía G. · Pilates · nivel medio · subido ayer', 'Ilimitado, Solo on-demand', '38:42'],
+      [3, 'Grabación · Yoga Flow del 4/12', 'Clase en vivo convertida · Lucía G.', 'Ilimitado', '58:03']
+    ].map(([id, title, meta, access, dur]) => {
+      const r = res[id];
+      return { title, meta, access, dur, pending: !r, decided: !!r,
+        result: r === 'ok' ? 'Publicado' : 'Rechazado · comentario enviado al profesor',
+        resStyle: 'font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 12px; ' + (r === 'ok' ? 'background: #E6F4EA; color: #137333' : 'background: #FCE8E6; color: #B3261E'),
+        approve: () => this.setState({ res: { ...res, [id]: 'ok' } }),
+        reject: () => this.setState({ res: { ...res, [id]: 'no' } }) };
+    });
+    const grads = ['#BBDEFB, #C5CAE9', '#E1BEE7, #F8BBD0', '#C8E6C9, #B2EBF2', '#FFE0B2, #F8BBD0'];
+    const pub = [
+      ['Funcional total · 40 min', 'Sofía M. · 1.240 vistas'],
+      ['Yoga para dormir mejor', 'Lucía G. · 980 vistas'],
+      ['Core en 4 semanas · Semana 2', 'Diego R. · 760 vistas'],
+      ['Movilidad de hombros', 'Lucía G. · 530 vistas']
+    ].map(([title, meta], i) => ({ title, meta,
+      thumb: 'height: 112px; background: linear-gradient(135deg, ' + grads[i] + '); display: flex; align-items: center; justify-content: center' }));
+    return { queue, pub, pendingCount: queue.filter((q) => q.pending).length };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Planes y pago</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+.noscroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-direction: column; overflow: hidden">
+  <div class="noscroll" style="flex: 1; overflow-y: auto; padding: 24px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <div style="width: 56px; height: 56px; border-radius: 28px; background: #E8EAF6; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 20px; color: #3949AB">S</div>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 22px">Sofía Pérez</span>
+        <span style="font-size: 13px; color: #5F6368">Racha de 6 días · 14 clases este mes</span>
+      </div>
+    </div>
+
+    <div style="border-radius: 24px; background: #F1F3F4; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-size: 13px; font-weight: 600; color: #5F6368; text-transform: uppercase; letter-spacing: .4px">Mi plan</span>
+        <span style="font-size: 13px; color: #5F6368">Vence el 28 dic</span>
+      </div>
+      <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 20px">Pack 8 clases en vivo</span>
+      <div style="height: 8px; border-radius: 4px; background: #DADCE0"><div style="width: 62.5%; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #4F6BFF, #9B5CFF)"></div></div>
+      <span style="font-size: 14px"><strong style="font-weight: 600">5 créditos</strong> <span style="color: #5F6368">restantes de 8</span></span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 20px">Elegí tu próximo plan</h2>
+      <span style="font-size: 14px; color: #5F6368">Cambiá o renová cuando quieras.</span>
+    </div>
+
+    <div role="radiogroup" aria-label="Planes" style="display: flex; flex-direction: column; gap: 10px">
+      <sc-for list="{{plans}}" as="p" hint-placeholder-count="4">
+        <button role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="{{p.style}}">
+          <span style="{{p.dot}}"></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 3px; text-align: left">
+            <span style="font-weight: 600; font-size: 15px">{{p.name}}</span>
+            <span style="font-size: 13px; color: #5F6368">{{p.desc}}</span>
+          </span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+            <span style="font-weight: 600; font-size: 15px">{{p.price}}</span>
+            <span style="font-size: 12px; color: #5F6368">{{p.per}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+
+    <label style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 24px; border: 1px dashed #BDC1C6">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V5h7l11 11-7 7z"></path><circle cx="7.5" cy="8.5" r="1.5"></circle></svg>
+      <input placeholder="Código de descuento" aria-label="Código de descuento" style="border: 0; background: transparent; font: inherit; font-size: 15px; flex: 1; outline: none">
+    </label>
+
+    <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; border: 1px solid #EEF0F2">
+      <div style="width: 44px; height: 30px; border-radius: 6px; background: #1F1F1F; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">VISA</div>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-weight: 600; font-size: 15px">Visa terminada en 4417</span>
+        <span style="font-size: 13px; color: #5F6368">Cobro seguro vía pasarela</span>
+      </div>
+      <button style="border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 600; color: #3949AB; cursor: pointer; height: 44px">Cambiar</button>
+    </div>
+  </div>
+
+  <div style="padding: 12px 20px 28px; border-top: 1px solid #EEF0F2; display: flex; flex-direction: column; gap: 8px; background: #FFFFFF">
+    <button onClick="{{pay}}" style="{{payStyle}}">{{payLabel}}</button>
+    <span style="font-size: 12px; color: #5F6368; text-align: center">{{payNote}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { plan: 'ilim', paid: false }; }
+  renderVals() {
+    const list = [
+      { id: 'pack', name: 'Pack 8 clases', desc: 'En vivo · vence a los 30 días', price: '[PRECIO]', per: 'pago único' },
+      { id: 'ilim', name: 'Ilimitado', desc: 'En vivo + on-demand', price: '[PRECIO]', per: 'por mes' },
+      { id: 'od', name: 'Solo on-demand', desc: 'Toda la biblioteca de videos', price: '[PRECIO]', per: 'por mes' },
+      { id: 'drop', name: 'Clase suelta', desc: 'Una clase en vivo', price: '[PRECIO]', per: 'pago único' }
+    ];
+    const plans = list.map((p) => {
+      const on = this.state.plan === p.id;
+      return { ...p, on: on ? 'true' : 'false', pick: () => this.setState({ plan: p.id, paid: false }),
+        style: 'display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; font: inherit; color: inherit; cursor: pointer; background: #FFFFFF; ' + (on ? 'border: 2px solid #1F1F1F' : 'border: 1px solid #DADCE0; margin: 1px'),
+        dot: 'flex: none; width: 20px; height: 20px; border-radius: 10px; box-sizing: border-box; ' + (on ? 'border: 6px solid #1F1F1F' : 'border: 2px solid #9AA0A6') };
+    });
+    const sel = list.find((p) => p.id === this.state.plan);
+    const paid = this.state.paid;
+    return { plans,
+      pay: () => this.setState({ paid: true }),
+      payLabel: paid ? '¡Listo! Plan activado' : 'Pagar ' + sel.price,
+      payNote: sel.per === 'por mes' ? 'Se renueva cada mes. Cancelás cuando quieras.' : 'Pago único, sin renovación automática.',
+      payStyle: 'height: 54px; border-radius: 27px; border: 0; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; ' + (paid ? 'background: #E6F4EA; color: #1E6B34' : 'background: #1F1F1F; color: #FFFFFF') };
+  }
+}
+</script>
+</body>
+</html>

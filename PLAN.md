@@ -1,0 +1,201 @@
+# FitnessZone: plan de desarrollo
+
+Versión 0.2 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 y 1 construidas, sin publicar todavía
+
+Se basa en `HANDOFF.md` y en los 15 mockups de `fitnesszone-handoff/mockups/`. Lo marcado como **Propuesta** es una recomendación, no una decisión tomada. No hay fechas: el tamaño de cada entrega es relativo (S, M, L, XL).
+
+## 1. Resumen
+
+- **Empezar por las licencias del plan Empresarial.** Es la regla mejor definida, trae casos de prueba y no depende de video, pasarela ni tiendas.
+- **Seguir con el portal de Leandro** (usuarios, servicios y paquetes, pago manual). Con eso ya se puede habilitar gente sin pasarela.
+- **Después, el MVP del alumno:** reservar y entrenar en vivo con un grupo piloto, que es lo que el roadmap quiere validar.
+- **Se empieza como PWA** (decisión de Jorge, 16/12/2026): una web que se instala en el teléfono. Si tiene buena recepción, se pasa a app móvil. Así el piloto no depende de las tiendas, y las reglas de cobro de la sección 3 recién aplican al pasar a app móvil.
+
+## 2. Stack (aprobado)
+
+TypeScript en todo el proyecto, para compartir tipos y reglas entre backend y web.
+
+| Capa | Propuesta | Motivo |
+|---|---|---|
+| Repositorio | Monorepo con pnpm | Un solo lugar para API, web, app y reglas |
+| Backend | NestJS, API REST con OpenAPI | Módulos, roles y permisos bien separados |
+| Base de datos | PostgreSQL con Prisma | Transacciones y bloqueos para licencias, cupos y créditos |
+| App del alumno y portales | Una sola PWA en Next.js con áreas por rol | Se instala en el teléfono; comparte login, componentes y despliegue |
+| App móvil, más adelante | React Native con Expo, sobre la misma API | Solo si la PWA funciona bien |
+| Tareas programadas | Vercel Cron o pg_cron de Supabase | En Vercel no hay procesos permanentes; se elige en la entrega 3 |
+| En vivo | LiveKit | Validar con una prueba de 100 alumnos antes de comprometerse |
+| On-demand | Mux o Cloudflare Stream | Se elige en la entrega 6, comparando costos |
+| Pagos web | Mercado Pago o dLocal | Depende del mercado objetivo |
+| Hosting | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | Cuentas que Jorge ya tiene |
+
+Video, pagos, email y push van detrás de interfaces propias, con una versión simulada para desarrollo. Así se avanza sin contratar proveedores.
+
+**Desarrollo:** `pnpm dev` levanta todo, con un PostgreSQL local propio. No hace falta Docker ni instalar una base.
+
+**Límites de la PWA:** en iPhone los avisos push solo llegan si la persona la agregó a la pantalla de inicio, y la cámara y el audio de la clase en vivo hay que probarlos en iPhone real al empezar la entrega 4.
+
+## 3. Cobro al pasar a app móvil: lo que cambia
+
+No afecta a la PWA, que cobra por web.
+
+Consulté las páginas de Apple y Google el 16/12/2026. Lo de Apple viene de un resumen de la página, no de su texto literal: hay que confirmarlo antes de decidir.
+
+| Qué se vende | Apple | Google Play |
+|---|---|---|
+| Clases grupales en vivo | Compra in-app obligatoria | Facturación de Play |
+| Biblioteca on-demand | Compra in-app obligatoria | Facturación de Play |
+| Sesión 1:1 en vivo | Puede cobrarse por fuera | Puede cobrarse por fuera si la sesión no queda grabada para volver a verla |
+| Licencias a empresas | Los empleados pueden usar lo que la empresa compró | La página no trae una excepción específica; una app que no vende nada adentro está permitida |
+
+Efectos sobre los requerimientos:
+
+1. **Vender solo por web es posible, con límites.** En Apple, lo comprado en la web también debe ofrecerse in-app, y fuera de EE. UU. no se puede mostrar un botón que lleve a pagar afuera. No pude confirmar si Uruguay tiene alguna excepción.
+2. **RF-16 (comprar dentro del flujo de reserva)** exige compra in-app en móvil.
+3. **RQ-25 (prorrateo del Modo Personalizado)** y los precios editables al instante (RF-40, RQ-24) son difíciles de cumplir con compra in-app, porque la tienda maneja sus propios ciclos y precios. Es conocimiento general; falta validarlo.
+4. **Los paquetes mixtos** (8 clases + 1 sesión 1:1) combinan algo exento con algo que no lo es.
+5. **Login con Google obliga a ofrecer una alternativa como la de Apple** (RF-01 ya la incluye). Apple permite ocultar el mail, y ese mail oculto no coincidirá con el que registró la empresa (RQ-03).
+
+**Para el piloto:** la PWA cobra por web, o Leandro registra el pago a mano (RF-112). Esta tabla se revisa recién cuando se decida hacer la app móvil.
+
+## 4. Entregas
+
+| # | Entrega | Tamaño | Depende de |
+|---|---|---|---|
+| 0 | Base técnica y PWA | M | **Construida** |
+| 1 | Licencias Empresarial | M | **Construida** |
+| 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | 0 |
+| 3 | Agenda, profesores y reservas | L | 2 |
+| 4 | PWA del alumno y clase en vivo (**piloto**) | XL | 3 |
+| 5 | Pagos online y Modo Personalizado | L | 2, y elegir pasarela |
+| 6 | Videos on-demand | L | 4 |
+| 7 | Crecimiento, incluida la app móvil si la PWA funciona | XL | Resultados del piloto |
+
+### Entrega 0. Base técnica
+
+- Monorepo, base de datos con migraciones, datos de ejemplo y pruebas automáticas.
+- Registro, verificación de mail, recuperación de contraseña, sesiones revocables y 2FA para administradores (RF-01 a RF-03, RF-59). Google y Apple llegan en la entrega 4.
+- Roles múltiples por usuario y permisos por módulo (RF-121).
+- Log de auditoría: quién, cuándo, qué cambió y motivo (RF-58, RF-122).
+- Tokens de diseño, modo claro y oscuro, y componentes base.
+- PWA instalable, con pantalla sin conexión.
+- **Queda para la entrega 2:** la pantalla para editar permisos e invitar al equipo (RF-120, RF-121). Los permisos ya se aplican, con valores iniciales para Administrador y Soporte.
+
+**Lista cuando:** un comando levanta todo, Leandro entra con 2FA y cada cambio aparece en el log.
+
+### Entrega 1. Licencias del plan Empresarial
+
+- Portal admin, sección Empresas: crear empresa y contrato con N licencias (RF-62, RF-63 básico).
+- Portal de empresa: contadores, lista de usuarios, alta por mail, CSV y baja (RQ-01 a RQ-16).
+- Corte de acceso inmediato: la baja revoca las sesiones abiertas.
+- No hay mockups de estas pantallas. Las armo con el sistema visual existente para que Jorge las revise.
+
+**Lista cuando:** pasan los 10 casos del handoff, más los de la sección 5 y una prueba de dos altas simultáneas sobre la última licencia.
+
+### Entrega 2. Portal de administración
+
+- Inicio, Usuarios y ficha, con motivo obligatorio en cada cambio de estado (RF-79 a RF-84).
+- Servicios y paquetes, con precios por moneda y vigentes por fecha (RF-90 a RF-95).
+- Pago manual y cortesías, que habilitan al usuario (RF-81, RF-112).
+- Contactos en lista y tablero (RF-85 a RF-89). Se puede mover después del piloto.
+
+**Lista cuando:** Leandro crea un paquete, registra una transferencia y el usuario queda habilitado con sus créditos.
+
+### Entrega 3. Agenda, profesores y reservas
+
+- Alta de profesores, disponibilidad, clases puntuales y recurrentes, sin choques de horario (RF-27 a RF-31, RF-35, RF-36).
+- Calendario del admin y llamadas 1:1 (RF-96 a RF-102).
+- Reserva, cupo, lista de espera, cancelación y devolución de créditos (RF-16 a RF-18, RF-37).
+
+**Lista cuando:** 50 reservas simultáneas sobre una clase de 20 cupos dejan 20 reservas, 30 en espera y los créditos correctos.
+
+### Entrega 4. PWA del alumno y clase en vivo (piloto)
+
+- Primero, una prueba técnica de LiveKit: 100 alumnos y latencia menor a 1 segundo.
+- Onboarding, Inicio, Agenda y Perfil según los mockups. La pestaña Biblioteca queda oculta hasta la entrega 6.
+- Sala en vivo: video, chat, reacciones, temporizador y asistencia automática (RF-20, RF-22, RF-32).
+- Push y email: recordatorios de 24 h y 15 min, y clase cancelada.
+- Aptitud física, términos, eliminar cuenta y descargar datos (RF-09, RF-10).
+
+**Lista cuando:** un alumno nuevo se registra, recibe un plan, reserva y entra a clase desde iPhone, Android y web en menos de 3 minutos.
+
+### Entrega 5. Pagos online y Modo Personalizado
+
+- Pasarela web, cobro recurrente, reintentos, reembolsos y cupones (RF-41 a RF-45, RF-110 a RF-114).
+- Factura electrónica mediante un proveedor habilitado.
+- Modo Personalizado: solo interruptor, precio y cobro (RQ-17 a RQ-25), hasta que se defina P-05.
+
+### Entrega 6. Videos on-demand
+
+Subida reanudable, procesamiento, cola de aprobación, reproductor con URLs firmadas, programas y grabación de clases en vivo (RF-21, RF-23 a RF-26, RF-48 a RF-56, RF-105 a RF-109).
+
+### Entrega 7. Crecimiento
+
+Notificaciones segmentadas, reportes, liquidación a profesores, facturación y reportes de empresa, sincronización de calendarios, inglés y portugués.
+
+## 5. Diseño de la regla de licencias
+
+**Datos:** `empresa`, `contrato`, `licencia` (nunca usada, ocupada, libre o retenida hasta una fecha), `asignación` (mail, inicio, fin), `bloqueo de mail` (hasta una fecha) y `auditoría`. Los contadores se calculan a partir de las bajas; no hace falta una tarea mensual que los reinicie.
+
+- **Tope mensual** = mitad de las licencias, redondeada hacia abajo, mínimo 1.
+- **Alta:** usa primero licencias nunca usadas y después las libres; las retenidas no cuentan.
+- **Baja:** siempre se permite. Si supera el tope, la licencia queda retenida.
+- **Simultaneidad:** cada alta o baja bloquea el registro de la empresa mientras se procesa.
+
+**P-01, "mes siguiente". Propuesta: mes calendario, hora de Uruguay.** Es la opción que mejor encaja con RQ-15, que habla de un contador que se reinicia al comenzar el mes. La opción "30 días desde la baja" no tiene un comienzo de mes único, así que obligaría a cambiar también esa regla. El cálculo queda aislado en una sola función.
+
+**Casos que el handoff no cubre:**
+
+| Caso | Propuesta |
+|---|---|
+| La empresa escribió mal un mail | Si la persona nunca entró, corregirlo no cuenta como cambio ni bloquea. Es una excepción a RQ-13: requiere confirmación |
+| Amplía de 20 a 30 licencias a mitad de mes | El tope sube a 15 y las 10 nuevas cuentan como nunca usadas |
+| Hay licencias retenidas | Mostrar "19/20 usadas · 1 retenida hasta el 1/1" para que no parezca un error |
+| El mail ya pertenece a otra empresa | Se bloquea sin decir a cuál |
+| El mail ya tiene plan Individual | Se ofrece pausar o cancelar (RF-61), porque solo puede haber un plan activo |
+
+## 6. Huecos encontrados en los mockups y requerimientos
+
+1. **Profesores no está en el menú del portal**, ni en los mockups ni en la lista de navegación, aunque es un módulo requerido. Propongo agregarlo. También faltan Reportes, el log de auditoría y los cupones.
+2. **Créditos o cantidades.** RF-40 habla de créditos y RF-91 de cantidades por servicio. Si un paquete trae "8 clases + 1 sesión 1:1" y la 1:1 vale 2 créditos, ¿se pueden cambiar 2 clases por una 1:1? Propuesta: saldos separados por servicio, sin canje.
+3. **Un solo plan activo** choca con comprar una clase suelta o renovar antes del vencimiento. Propuesta: la regla aplica al plan base, y las clases sueltas se suman aparte.
+4. **Ciclo del Modo Personalizado.** RQ-25 prorratea por ciclo, pero un pack de 8 clases es un pago único. Propuesta: usar su vigencia como ciclo.
+5. **Estado "Vencido"** aparece como filtro, pero no en los estados de RF-80. Propuesta: calcularlo por fecha, no guardarlo.
+6. **Contactos no muestra la etapa "Perdido"** (RF-86). Se agrega.
+7. **Micrófono del alumno.** El mockup de clase en vivo lo tiene, pero RF-20 solo menciona la cámara. Propuesta: apagado y habilitado por el profesor.
+8. **Suspender usuario.** El mockup lo hace con un interruptor directo; RF-80 exige motivo. Se agrega un diálogo.
+
+## 7. Decisiones pendientes
+
+| Decisión | Frena | Propuesta |
+|---|---|---|
+| P-01, redondeo y qué cuenta como cambio | Cerrar la entrega 1 | Mes calendario y supuestos del handoff |
+| Cuándo se ocupa la licencia | Cerrar la entrega 1 | Al agregar el mail (RQ-08) |
+| Código de empresa y dominio de mail (RF-69, RF-70) | Nada | Dejarlos fuera: contradicen RQ-03 |
+| P-02, excepciones de Leandro | Nada | Sí, con motivo y auditoría |
+| P-03, reducir licencias con más usuarios activos | Renovaciones | No renovar con menos hasta que la empresa dé de baja el excedente |
+| P-04, historial del usuario sacado | Nada | Lo conserva y puede pasar a Individual |
+| Créditos o cantidades | Entrega 2 | Saldos por servicio |
+| Cámara del alumno visible | Entrega 4 | Solo para el profesor |
+| Compra in-app | App móvil | La PWA cobra por web |
+| Mercado y pasarela | Entrega 5 | Uruguay primero |
+| P-05 a P-07, Modo Personalizado | Entrega 5 | Sin propuesta: es una definición de producto |
+| Marca | Lanzamiento público | Seguir con los tokens y el ícono provisorios |
+| Textos legales (términos y privacidad) | Cualquier usuario real | Los tiene que dar Jorge o un abogado; hoy se pide aceptarlos, pero el texto no existe |
+
+## 8. Riesgos
+
+| Riesgo | Cómo se reduce |
+|---|---|
+| Las tiendas rechazan el modelo de cobro | Validarlo antes de empezar la app móvil |
+| El en vivo no llega a 100 alumnos o sale caro | Prueba técnica y cálculo de costo por clase al inicio de la entrega 4 |
+| Errores en créditos o cupos | Movimientos que no se editan, bloqueos y pruebas de simultaneidad |
+| Fecha de nacimiento, aptitud física y cámara son datos sensibles | Pedir lo mínimo, registrar consentimiento y consultar a un abogado por la Ley 18.331 |
+| Alcance muy grande (122 RF y 25 RQ) | Cada entrega se puede usar sola; nada de la 7 antes del piloto |
+
+## 9. Próximo paso
+
+1. Publicar las entregas 0 y 1 en Supabase y Vercel.
+2. Contratar el envío de mails (Resend) con un dominio propio: sin eso, las invitaciones no llegan en producción.
+3. Empezar la entrega 2, el portal de Leandro.
+
+Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.

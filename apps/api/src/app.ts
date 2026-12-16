@@ -1,0 +1,53 @@
+import { Controller, Get, Inject, Module, NotFoundException, type INestApplication } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import cookieParser from 'cookie-parser';
+import { AuditService } from './audit.js';
+import { AuthController } from './auth.controller.js';
+import { AuthGuard, Cookies, Public } from './auth.guard.js';
+import { AuthService } from './auth.service.js';
+import { AdminController, CompanyController } from './companies.controller.js';
+import { CompaniesService } from './companies.service.js';
+import { CONFIG, loadConfig, type Config } from './config.js';
+import { Clock, Db } from './db.js';
+import { Mailer } from './mail.js';
+
+@Controller()
+class SystemController {
+  constructor(private readonly db: Db, private readonly mailer: Mailer, @Inject(CONFIG) private readonly config: Config) {}
+
+  @Public() @Get('health')
+  async health() {
+    await this.db.$queryRaw`SELECT 1`;
+    return { ok: true };
+  }
+
+  /** Buzón de desarrollo: contiene enlaces de acceso, así que no existe fuera de la máquina local. */
+  @Public() @Get('dev/inbox')
+  inbox() {
+    if (this.config.NODE_ENV !== 'development') throw new NotFoundException();
+    return this.mailer.devInbox();
+  }
+}
+
+@Module({
+  controllers: [SystemController, AuthController, AdminController, CompanyController],
+  providers: [
+    { provide: CONFIG, useFactory: () => loadConfig() },
+    { provide: APP_GUARD, useClass: AuthGuard },
+    Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService,
+  ],
+})
+export class AppModule {}
+
+export function configureApp(app: INestApplication): void {
+  app.setGlobalPrefix('api');
+  app.use(cookieParser());
+  (app as NestExpressApplication).useBodyParser('json', { limit: '600kb' });
+  const config = app.get<Config>(CONFIG);
+  if (config.NODE_ENV === 'development') {
+    const doc = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('FitnessZone API').setVersion('0.1').build());
+    SwaggerModule.setup('api/docs', app, doc);
+  }
+}

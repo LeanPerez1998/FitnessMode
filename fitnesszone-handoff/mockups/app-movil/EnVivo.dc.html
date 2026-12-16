@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Clase en vivo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFFFFF;text-decoration:none}a:hover{color:#E8EAED}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #121316; font-family: Inter, system-ui, sans-serif; color: #FFFFFF; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 35%, #2A2F45 0%, #121316 70%); display: flex; align-items: center; justify-content: center">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; color: #9AA0A6">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9AA0A6" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4.5 4.5-7 8-7s6.5 2.5 8 7"></path></svg>
+      <span style="font-size: 13px">Video del profesor</span>
+    </div>
+  </div>
+
+  <div style="position: relative; padding: 20px; display: flex; justify-content: space-between; align-items: center">
+    <a href="Main.dc.html" aria-label="Salir de la clase" style="width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.12); display: flex; align-items: center; justify-content: center">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </a>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: 16px; background: rgba(255,255,255,.12)">
+      <span style="width: 10px; height: 10px; border-radius: 5px; background: linear-gradient(120deg, #4F6BFF, #9B5CFF, #FF7A59)"></span>
+      <span style="font-size: 13px; font-weight: 600; letter-spacing: .5px">EN VIVO</span>
+      <span style="font-size: 13px; color: #BDC1C6">· 24 alumnos</span>
+    </div>
+    <div style="width: 44px"></div>
+  </div>
+
+  <div style="position: relative; padding: 0 20px; display: flex; flex-direction: column; gap: 2px">
+    <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 22px">Yoga Flow</span>
+    <span style="font-size: 14px; color: #BDC1C6">Prof. Ana</span>
+  </div>
+
+  <div style="flex: 1"></div>
+
+  <div style="position: relative; padding: 0 20px 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 22px; background: rgba(18,19,22,.72); border: 1px solid rgba(255,255,255,.1)">
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4F6BFF"></stop><stop offset=".55" stop-color="#9B5CFF"></stop><stop offset="1" stop-color="#FF7A59"></stop></linearGradient></defs><circle cx="24" cy="24" r="20" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="4"></circle><circle cx="24" cy="24" r="20" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.6" stroke-dashoffset="48" transform="rotate(-90 24 24)"></circle></svg>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 12px; color: #BDC1C6">Bloque 2 de 5</span>
+        <span style="font-weight: 600; font-size: 15px">Saludo al sol</span>
+        <span style="font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums">03:12</span>
+      </div>
+    </div>
+    <div style="width: 96px; height: 128px; border-radius: 18px; background: #3C4043; border: 2px solid rgba(255,255,255,.2); display: flex; align-items: flex-end; padding: 8px; box-sizing: border-box">
+      <span style="font-size: 12px; font-weight: 600">{{selfLabel}}</span>
+    </div>
+  </div>
+
+  <sc-if value="{{chatOpen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: relative; margin: 0 20px 12px; padding: 14px 16px; border-radius: 20px; background: rgba(18,19,22,.82); border: 1px solid rgba(255,255,255,.1); display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+      <span><strong style="font-weight: 600">Prof. Ana</strong> <span style="color: #BDC1C6">Respiren profundo, bajamos el ritmo.</span></span>
+      <span><strong style="font-weight: 600">Valentina</strong> <span style="color: #BDC1C6">¡Gracias profe!</span></span>
+      <span><strong style="font-weight: 600">Diego</strong> <span style="color: #BDC1C6">¿Se puede hacer sin bloque?</span></span>
+    </div>
+  </sc-if>
+
+  <div style="position: relative; padding: 8px 20px 32px; display: flex; justify-content: center; gap: 14px">
+    <button onClick="{{toggleMic}}" aria-label="Micrófono" style="{{micStyle}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0014 0M12 18v3"></path></svg>
+    </button>
+    <button onClick="{{toggleCam}}" aria-label="Cámara" style="{{camStyle}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3"></path></svg>
+    </button>
+    <button onClick="{{toggleChat}}" aria-label="Chat" style="{{chatStyle}}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+    </button>
+    <button aria-label="Reaccionar" style="width: 56px; height: 56px; border-radius: 28px; border: 0; background: rgba(255,255,255,.14); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"></path></svg>
+    </button>
+    <a href="Main.dc.html" aria-label="Salir" style="width: 72px; height: 56px; border-radius: 28px; background: #D93025; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 15c5-5 13-5 18 0l-2 3-4-2v-3a10 10 0 00-6 0v3l-4 2z"></path></svg>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { mic: false, cam: true, chat: true }; }
+  renderVals() {
+    const s = (on) => 'width: 56px; height: 56px; border-radius: 28px; border: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; ' + (on ? 'background: #FFFFFF; color: #1F1F1F' : 'background: rgba(255,255,255,.14); color: #FFFFFF');
+    return {
+      chatOpen: this.state.chat,
+      selfLabel: this.state.cam ? 'Vos' : 'Cámara apagada',
+      toggleMic: () => this.setState({ mic: !this.state.mic }),
+      toggleCam: () => this.setState({ cam: !this.state.cam }),
+      toggleChat: () => this.setState({ chat: !this.state.chat }),
+      micStyle: s(this.state.mic), camStyle: s(this.state.cam), chatStyle: s(this.state.chat)
+    };
+  }
+}
+</script>
+</body>
+</html>

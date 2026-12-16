@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portal · Pagos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+th{font-weight:600;font-size:13px;color:#5F6368;text-align:left;padding:12px 16px;white-space:nowrap}
+td{font-size:14px;padding:12px 16px;border-top:1px solid #EEF0F2;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F8F9FA; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-wrap: wrap; align-items: stretch">
+  <div style="flex: 1 1 248px; max-width: 100%"><dc-import name="Sidebar" active="Pagos" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 32px; letter-spacing: -0.5px">Pagos</h1>
+        <span style="font-size: 14px; color: #5F6368">Diciembre 2026 · individuales y empresas</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Exportar CSV</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: linear-gradient(90deg, #4F6BFF, #9B5CFF); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Registrar pago manual</button>
+      </div>
+    </header>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5F6368">Cobrado</span><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 28px">[MONTO]</span></div>
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5F6368">Pendiente</span><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 28px">[MONTO]</span></div>
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5F6368">Cobros fallidos</span><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 28px; color: #B3261E">4</span></div>
+      <div style="background: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5F6368">Reembolsado</span><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 28px">[MONTO]</span></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+        <button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+      </sc-for>
+    </div>
+
+    <div style="background: #FFFFFF; border-radius: 24px; overflow-x: auto">
+      <table style="width: 100%; border-collapse: collapse">
+        <thead><tr><th>Fecha</th><th>Usuario o empresa</th><th>Paquete</th><th>Método</th><th>Monto</th><th>Estado</th><th>Acciones</th></tr></thead>
+        <tbody>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="8">
+            <tr>
+              <td style="color: #5F6368">{{r.date}}</td>
+              <td style="font-weight: 500">{{r.who}}</td>
+              <td>{{r.pack}}</td>
+              <td style="color: #5F6368">{{r.method}}</td>
+              <td>[MONTO]</td>
+              <td><span style="{{r.pill}}">{{r.status}}</span></td>
+              <td>
+                <sc-if value="{{r.failed}}" hint-placeholder-val="{{ false }}">
+                  <span style="display: flex; gap: 6px"><button onClick="{{r.retry}}" style="height: 34px; padding: 0 12px; border-radius: 17px; border: 0; background: #1F1F1F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Reintentar</button><button style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Enviar link de pago</button></span>
+                </sc-if>
+                <sc-if value="{{r.paid}}" hint-placeholder-val="{{ true }}">
+                  <span style="display: flex; gap: 6px"><button style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Comprobante</button><button style="height: 34px; padding: 0 12px; border-radius: 17px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Reembolsar</button></span>
+                </sc-if>
+                <sc-if value="{{r.other}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: #5F6368">—</span></sc-if>
+              </td>
+            </tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+    <span style="font-size: 13px; color: #5F6368">Tras X días de impago (configurable) se suspende la habilitación del usuario o las licencias de la empresa.</span>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { filter: 'Todos', rows: [
+      { id: 1, date: '07/12 09:14', who: 'Ana Vázquez', pack: 'Ilimitado mensual', method: 'Tarjeta ··4417', status: 'Aprobado' },
+      { id: 2, date: '07/12 08:02', who: 'Pablo Acosta', pack: 'Ilimitado mensual', method: 'Tarjeta ··0921', status: 'Fallido' },
+      { id: 3, date: '06/12 19:40', who: 'Valentina Gómez', pack: 'Solo on-demand', method: 'Mercado Pago', status: 'Aprobado' },
+      { id: 4, date: '06/12 11:25', who: 'Empresa Andes', pack: 'Empresarial · 50 licencias', method: 'Transferencia', status: 'Aprobado' },
+      { id: 5, date: '05/12 17:03', who: 'Federico Silva', pack: '8 clases en vivo', method: 'Tarjeta ··3380', status: 'Fallido' },
+      { id: 6, date: '05/12 10:12', who: 'Clínica Sur', pack: 'Empresarial · 20 licencias', method: 'Factura a 30 días', status: 'Pendiente' },
+      { id: 7, date: '04/12 15:47', who: 'Sabrina Olivera', pack: '8 clases en vivo', method: 'Tarjeta ··7712', status: 'Reembolsado' },
+      { id: 8, date: '04/12 09:30', who: 'Lucía Fernández', pack: 'Cortesía', method: 'Manual', status: 'Aprobado' }
+    ] };
+  }
+  renderVals() {
+    const tone = { 'Aprobado': ['#E6F4EA', '#137333'], 'Fallido': ['#FCE8E6', '#B3261E'], 'Pendiente': ['#FEF7E0', '#8A5A00'], 'Reembolsado': ['#F1F3F4', '#5F6368'] };
+    const all = this.state.rows;
+    const chips = ['Todos', 'Aprobado', 'Fallido', 'Pendiente', 'Reembolsado'].map((label) => {
+      const on = this.state.filter === label;
+      return { label, pick: () => this.setState({ filter: label }),
+        style: 'height: 40px; padding: 0 16px; border-radius: 20px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; ' + (on ? 'background: #1F1F1F; color: #FFFFFF; border: 1px solid #1F1F1F' : 'background: #FFFFFF; color: #3C4043; border: 1px solid #DADCE0') };
+    });
+    const rows = all.filter((r) => this.state.filter === 'Todos' || r.status === this.state.filter).map((r) => ({ ...r,
+      failed: r.status === 'Fallido', paid: r.status === 'Aprobado', other: r.status === 'Pendiente' || r.status === 'Reembolsado',
+      pill: 'font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 10px; background: ' + tone[r.status][0] + '; color: ' + tone[r.status][1],
+      retry: () => this.setState({ rows: all.map((x) => x.id === r.id ? { ...x, status: 'Aprobado' } : x) }) }));
+    return { chips, rows };
+  }
+}
+</script>
+</body>
+</html>

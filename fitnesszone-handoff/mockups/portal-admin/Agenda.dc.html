@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Portal · Agenda de clases y llamadas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+</style>
+</helmet>
+<div style="min-height: 1000px; background: #F8F9FA; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-wrap: wrap; align-items: stretch">
+  <div style="flex: 1 1 248px; max-width: 100%"><dc-import name="Sidebar" active="Agenda" hint-size="100%,1000px"></dc-import></div>
+  <main style="flex: 999 1 560px; min-width: 0; padding: 32px 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+    <header style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 32px; letter-spacing: -0.5px">Agenda</h1>
+        <span style="font-size: 14px; color: #5F6368">Semana del 7 al 13 de diciembre · clases y llamadas de todos los profesores</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <button style="height: 44px; padding: 0 18px; border-radius: 22px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Agendar llamada</button>
+        <button style="height: 44px; padding: 0 20px; border-radius: 22px; border: 0; background: linear-gradient(90deg, #4F6BFF, #9B5CFF); color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">+ Nueva clase</button>
+      </div>
+    </header>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+      <sc-for list="{{chips}}" as="c" hint-placeholder-count="3">
+        <button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+      </sc-for>
+      <span style="flex: 1"></span>
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5F6368"><span style="width: 10px; height: 10px; border-radius: 5px; background: #4F6BFF"></span>Clase</span>
+      <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; color: #5F6368"><span style="width: 10px; height: 10px; border-radius: 5px; background: #E37400"></span>Llamada</span>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+      <div style="flex: 3 1 560px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 16px; overflow-x: auto">
+        <div style="display: flex; min-width: 720px">
+          <div style="width: 48px; flex: none; padding-top: 40px">
+            <sc-for list="{{hours}}" as="h" hint-placeholder-count="15">
+              <div style="height: 48px; font-size: 11px; color: #5F6368; text-align: right; padding-right: 8px; box-sizing: border-box; transform: translateY(-7px)">{{h}}</div>
+            </sc-for>
+          </div>
+          <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+            <div style="flex: 1 1 0; min-width: 0; border-left: 1px solid #EEF0F2">
+              <div style="height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center">
+                <span style="{{d.headStyle}}">{{d.label}}</span>
+              </div>
+              <div style="position: relative; height: 720px; background-image: repeating-linear-gradient(to bottom, #EEF0F2 0, #EEF0F2 1px, transparent 1px, transparent 48px)">
+                <sc-for list="{{d.events}}" as="e" hint-placeholder-count="2">
+                  <button style="{{e.style}}"><span style="font-weight: 600; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.title}}</span><span style="display: block; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{e.sub}}</span></button>
+                </sc-for>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <section style="flex: 1 1 260px; min-width: 0; background: #FFFFFF; border-radius: 24px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 600">Pedidos de llamada</h2>
+        <span style="font-size: 13px; color: #5F6368">Alumnos que pidieron una sesión 1:1 desde el app</span>
+        <sc-for list="{{reqs}}" as="r" hint-placeholder-count="3">
+          <div style="border: 1px solid #EEF0F2; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font-size: 14px; font-weight: 600">{{r.name}}</span>
+            <span style="font-size: 13px; color: #5F6368">{{r.what}}</span>
+            <span style="font-size: 13px; color: #3C4043">{{r.when}}</span>
+            <sc-if value="{{r.pending}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; gap: 6px; padding-top: 4px">
+                <button onClick="{{r.ok}}" style="flex: 1; height: 36px; border-radius: 18px; border: 0; background: #1F1F1F; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Confirmar</button>
+                <button style="flex: 1; height: 36px; border-radius: 18px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Proponer otro</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{r.done}}" hint-placeholder-val="{{ false }}">
+              <span style="font-size: 13px; font-weight: 600; color: #137333">Confirmada · enlace de video enviado</span>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { filter: 'Todo', ok: {} }; }
+  renderVals() {
+    const chips = ['Todo', 'Clases', 'Llamadas'].map((label) => {
+      const on = this.state.filter === label;
+      return { label, pick: () => this.setState({ filter: label }),
+        style: 'height: 40px; padding: 0 16px; border-radius: 20px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; ' + (on ? 'background: #1F1F1F; color: #FFFFFF; border: 1px solid #1F1F1F' : 'background: #FFFFFF; color: #3C4043; border: 1px solid #DADCE0') };
+    });
+    const hours = []; for (let h = 7; h < 22; h++) hours.push((h < 10 ? '0' : '') + h + ':00');
+    const ev = [
+      [0, 7.5, .75, 'c', 'Funcional', 'Sofía M.'], [0, 10, .5, 'l', 'Evaluación', 'Martín P.'], [0, 12.5, .5, 'c', 'Pausa activa', 'Empresa Andes'], [0, 16, .5, 'l', 'Comercial', 'Clínica Sur'], [0, 19, 1, 'c', 'Yoga Flow', 'Lucía G.'], [0, 20.5, .75, 'l', '1:1 Ana V.', 'Sofía M.'],
+      [1, 7.5, .75, 'c', 'HIIT Express', 'Diego R.'], [1, 11, .75, 'l', '1:1 Pablo A.', 'Diego R.'], [1, 18, .75, 'c', 'Pilates Mat', 'Lucía G.'], [1, 19.5, 1, 'c', 'Funcional', 'Sofía M.'],
+      [2, 7.5, .75, 'c', 'Funcional', 'Sofía M.'], [2, 12.5, .5, 'c', 'Pausa activa', 'Empresa Andes'], [2, 15, .5, 'l', 'Comercial', 'Estudio Norte'], [2, 19, 1, 'c', 'Yoga Flow', 'Lucía G.'],
+      [3, 7.5, .75, 'c', 'HIIT Express', 'Diego R.'], [3, 10, .5, 'l', 'Evaluación', 'Gonzalo R.'], [3, 18, .75, 'c', 'Pilates Mat', 'Lucía G.'], [3, 20, .75, 'l', '1:1 Ana V.', 'Sofía M.'],
+      [4, 7.5, .75, 'c', 'Funcional', 'Sofía M.'], [4, 12.5, .5, 'c', 'Pausa activa', 'Empresa Andes'], [4, 18.5, 1, 'c', 'Movilidad', 'Diego R.'],
+      [5, 10, 1, 'c', 'Yoga largo', 'Lucía G.'], [5, 11.5, .75, 'c', 'Funcional', 'Sofía M.'],
+      [6, 10, 1, 'c', 'Estiramiento', 'Lucía G.']
+    ];
+    const f = this.state.filter;
+    const labels = ['Lun 7', 'Mar 8', 'Mié 9', 'Jue 10', 'Vie 11', 'Sáb 12', 'Dom 13'];
+    const days = labels.map((label, i) => ({ label,
+      headStyle: 'font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 12px; ' + (i === 0 ? 'background: #E8EAF6; color: #1A237E' : 'color: #3C4043'),
+      events: ev.filter((e) => e[0] === i && (f === 'Todo' || (f === 'Clases') === (e[3] === 'c'))).map((e) => {
+        const call = e[3] === 'l';
+        return { title: e[4], sub: e[5],
+          style: 'position: absolute; left: 4px; right: 4px; top: ' + ((e[1] - 7) * 48 + 1) + 'px; height: ' + (e[2] * 48 - 3) + 'px; border: 0; border-radius: 10px; padding: 3px 8px; text-align: left; font: inherit; font-size: 11px; line-height: 14px; overflow: hidden; cursor: pointer; ' + (call ? 'background: #FEF7E0; color: #5C3D00; box-shadow: inset 3px 0 0 #E37400' : 'background: #E8EAF6; color: #1A237E; box-shadow: inset 3px 0 0 #4F6BFF') };
+      }) }));
+    const reqs = [
+      [1, 'Valentina Gómez', 'Sesión 1:1 · con Sofía M.', 'Mié 9 · 18:00 · 45 min'],
+      [2, 'Federico Silva', 'Evaluación inicial · con Diego R.', 'Jue 10 · 11:00 · 30 min']
+    ].map(([id, name, what, when]) => {
+      const done = !!this.state.ok[id];
+      return { name, what, when, done, pending: !done, ok: () => this.setState({ ok: { ...this.state.ok, [id]: true } }) };
+    });
+    return { chips, hours, days, reqs };
+  }
+}
+</script>
+</body>
+</html>

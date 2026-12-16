@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Profesor · Mi agenda</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1F1F1F;text-decoration:none}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1F1F1F; display: flex; flex-direction: column; overflow: hidden; position: relative">
+  <div style="flex: 1; overflow: hidden; padding: 24px 20px 16px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; justify-content: space-between; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 14px; color: #5F6368">Jueves 3 de diciembre</span>
+        <h1 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 28px; letter-spacing: -0.4px">Hola, Ana</h1>
+      </div>
+      <div style="width: 44px; height: 44px; border-radius: 22px; background: #FCE8E6; display: flex; align-items: center; justify-content: center; font-weight: 600; color: #B3261E">A</div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+      <div style="background: #F1F3F4; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 22px">3</span><span style="font-size: 12px; color: #5F6368">clases hoy</span></div>
+      <div style="background: #F1F3F4; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 22px">12</span><span style="font-size: 12px; color: #5F6368">esta semana</span></div>
+      <div style="background: #F1F3F4; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 22px">4,8</span><span style="font-size: 12px; color: #5F6368">valoración</span></div>
+    </div>
+
+    <h2 style="margin: 0; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 600; font-size: 20px">Hoy</h2>
+
+    <div style="display: flex; flex-direction: column; gap: 0">
+      <div style="display: flex; gap: 14px">
+        <div style="width: 48px; display: flex; flex-direction: column; align-items: center"><span style="font-weight: 600; font-size: 15px">09:00</span><div style="flex: 1; width: 2px; background: #EEF0F2; margin: 6px 0"></div></div>
+        <div style="flex: 1; padding-bottom: 16px; display: flex; flex-direction: column; gap: 2px; color: #5F6368">
+          <span style="font-weight: 600; font-size: 15px">Movilidad matinal</span>
+          <span style="font-size: 13px">Dada · 14 asistentes</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 14px">
+        <div style="width: 48px; display: flex; flex-direction: column; align-items: center"><span style="font-weight: 600; font-size: 15px">19:00</span><div style="flex: 1; width: 2px; background: #EEF0F2; margin: 6px 0"></div></div>
+        <div style="flex: 1; margin-bottom: 16px; padding: 1.5px; border-radius: 22px; background: linear-gradient(120deg, #4F6BFF, #9B5CFF 55%, #FF7A59)">
+          <div style="border-radius: 20.5px; background: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <span style="font-weight: 600; font-size: 16px">Yoga Flow · 45 min</span>
+              <span style="font-size: 13px; color: #5F6368">16 inscriptos · 3 en lista de espera</span>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <a href="EnVivo.dc.html" style="flex: 1; height: 44px; border-radius: 22px; background: #1F1F1F; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center">Iniciar clase</a>
+              <button style="height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid #DADCE0; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">Inscriptos</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; gap: 14px">
+        <div style="width: 48px; display: flex; flex-direction: column; align-items: center"><span style="font-weight: 600; font-size: 15px">20:30</span></div>
+        <div style="flex: 1; display: flex; justify-content: space-between; align-items: center">
+          <div style="display: flex; flex-direction: column; gap: 2px">
+            <span style="font-weight: 600; font-size: 15px">Pilates Mat · 50 min</span>
+            <span style="font-size: 13px; color: #5F6368">18 de 20 cupos</span>
+          </div>
+          <button style="height: 44px; padding: 0 12px; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #3949AB; cursor: pointer">Pedir reemplazo</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-radius: 22px; background: #F1F3F4; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: center">
+        <span style="font-weight: 600; font-size: 15px">Mi disponibilidad</span>
+        <button style="border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: #3949AB; cursor: pointer; height: 32px">Editar</button>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 64px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 36px; border-radius: 8px; background: #9B5CFF"></div><span style="font-size: 11px; color: #5F6368">L</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 12px; border-radius: 8px; background: #DADCE0"></div><span style="font-size: 11px; color: #5F6368">M</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 36px; border-radius: 8px; background: #9B5CFF"></div><span style="font-size: 11px; color: #5F6368">M</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 44px; border-radius: 8px; background: #4F6BFF"></div><span style="font-size: 11px; color: #5F6368">J</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 24px; border-radius: 8px; background: #9B5CFF"></div><span style="font-size: 11px; color: #5F6368">V</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 20px; border-radius: 8px; background: #9B5CFF"></div><span style="font-size: 11px; color: #5F6368">S</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><div style="width: 100%; height: 12px; border-radius: 8px; background: #DADCE0"></div><span style="font-size: 11px; color: #5F6368">D</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button aria-label="Subir video" style="position: absolute; right: 20px; bottom: 100px; height: 56px; padding: 0 20px; border-radius: 18px; border: 0; background: #E8EAF6; color: #1F1F1F; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(60,64,67,.18)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"></path></svg>
+    Subir video
+  </button>
+
+  <nav style="height: 80px; border-top: 1px solid #EEF0F2; display: flex; justify-content: space-around; align-items: center; padding-bottom: 8px; background: #FFFFFF">
+    <a href="Profesor.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600">
+      <span style="width: 56px; height: 30px; border-radius: 15px; background: #E8EAF6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F1F1F" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"></rect><path d="M4 10h16M9 3v4M15 3v4"></path></svg></span>Agenda</a>
+    <a href="Profesor.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5F6368">
+      <span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5M16 4.5a3.5 3.5 0 010 7M18 14.5c2 .6 3.3 2.5 3.8 5.5"></path></svg></span>Alumnos</a>
+    <a href="Profesor.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5F6368">
+      <span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="M10 9v6l5-3z"></path></svg></span>Videos</a>
+    <a href="Profesor.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; color: #5F6368">
+      <span style="width: 56px; height: 30px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5F6368" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-7"></path></svg></span>Métricas</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
