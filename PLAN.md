@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.2 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 y 1 construidas, sin publicar todavía
+Versión 0.3 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 y 1 construidas, sin publicar todavía
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -34,7 +34,7 @@ Video, pagos, email y push van detrás de interfaces propias, con una versión s
 
 **Desarrollo:** `pnpm dev` levanta todo, con un PostgreSQL local propio. No hace falta Docker ni instalar una base.
 
-**Límites de la PWA:** en iPhone los avisos push solo llegan si la persona la agregó a la pantalla de inicio, y la cámara y el audio de la clase en vivo hay que probarlos en iPhone real al empezar la entrega 4.
+**Límites de la PWA:** en iPhone los avisos push solo llegan si la persona la agregó a la pantalla de inicio, y la cámara y el audio de la clase en vivo hay que probarlos en iPhone real al empezar la entrega 4A.
 
 **Marca:** naranja `#F7931E` sobre negro, tomado del logo de Jorge. Reemplaza al degradé azul y violeta provisorio del handoff.
 
@@ -69,15 +69,16 @@ Efectos sobre los requerimientos:
 | 1 | Licencias Empresarial | M | **Construida** |
 | 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | 0 |
 | 3 | Agenda, profesores y reservas | L | 2 |
-| 4 | PWA del alumno y clase en vivo (**piloto**) | XL | 3 |
+| 4A | **Clases en vivo con cámara y grupos (estilo Zoom)** | XL | La sala, nada. Conectarla a reservas, la 3 |
+| 4B | PWA del alumno (**piloto**) | L | 3 y 4A |
 | 5 | Pagos online y Modo Personalizado | L | 2, y elegir pasarela |
-| 6 | Videos on-demand | L | 4 |
+| 6 | Videos on-demand | L | 4A y 4B |
 | 7 | Crecimiento, incluida la app móvil si la PWA funciona | XL | Resultados del piloto |
 
 ### Entrega 0. Base técnica
 
 - Monorepo, base de datos con migraciones, datos de ejemplo y pruebas automáticas.
-- Registro, verificación de mail, recuperación de contraseña, sesiones revocables y 2FA para administradores (RF-01 a RF-03, RF-59). Google y Apple llegan en la entrega 4.
+- Registro, verificación de mail, recuperación de contraseña, sesiones revocables y 2FA para administradores (RF-01 a RF-03, RF-59). Google y Apple llegan en la entrega 4B.
 - Roles múltiples por usuario y permisos por módulo (RF-121).
 - Log de auditoría: quién, cuándo, qué cambió y motivo (RF-58, RF-122).
 - Tokens de diseño, modo claro y oscuro, y componentes base.
@@ -112,11 +113,28 @@ Efectos sobre los requerimientos:
 
 **Lista cuando:** 50 reservas simultáneas sobre una clase de 20 cupos dejan 20 reservas, 30 en espera y los créditos correctos.
 
-### Entrega 4. PWA del alumno y clase en vivo (piloto)
+### Entrega 4A. Clases en vivo con cámara y grupos (estilo Zoom)
 
-- Primero, una prueba técnica de LiveKit: 100 alumnos y latencia menor a 1 segundo.
+Pedido de Jorge del 16/12/2026. Amplía RF-20: el mockup solo muestra al profesor y la propia cámara del alumno.
+
+- **Sala grupal:** el profesor en grande y los alumnos en una cuadrícula de cámaras, con vista de galería. Cada alumno elige si prende la suya.
+- **Antes de entrar:** probar cámara y micrófono, y elegir dispositivo.
+- **Controles del profesor:** silenciar a uno o a todos, dar la palabra, destacar a un alumno, sacar a alguien y terminar la clase.
+- **Música y pantalla:** compartir audio sin que el filtro de ruido lo corte (RF-32).
+- **Grupos:** dividir la clase en salas más chicas; el profesor pasa de una a otra y trae a todos de vuelta. **Propuesta**, falta confirmar que "grupos" incluya esto.
+- **Sesión 1:1:** la misma sala, con un profesor y un alumno.
+- **Además:** chat, reacciones, mano levantada, temporizador por bloque, reconexión y asistencia automática (RF-20, RF-22).
+- **Acceso:** solo entra quien tiene reserva, con un permiso de corta duración que emite la API. Si la empresa da de baja a alguien, también sale de la sala.
+- **Clases grandes:** la galería muestra pocas cámaras por página para cuidar datos y batería. El límite sale de la prueba técnica.
+
+**Orden:** primero un prototipo local de la sala, sin reservas, con varias personas simuladas. Después, la prueba de 100 alumnos con latencia menor a 1 segundo y el costo por clase. Esa prueba necesita un servidor en internet, así que espera a que Jorge autorice publicar.
+
+**Lista cuando:** un profesor da una clase con cámaras y música a alumnos en iPhone, Android y web, la divide en grupos y la vuelve a juntar.
+
+### Entrega 4B. PWA del alumno (piloto)
+
 - Onboarding, Inicio, Agenda y Perfil según los mockups. La pestaña Biblioteca queda oculta hasta la entrega 6.
-- Sala en vivo: video, chat, reacciones, temporizador y asistencia automática (RF-20, RF-22, RF-32).
+- Entrar a la clase desde la reserva.
 - Push y email: recordatorios de 24 h y 15 min, y clase cancelada.
 - Aptitud física, términos, eliminar cuenta y descargar datos (RF-09, RF-10).
 
@@ -179,7 +197,8 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | P-03, reducir licencias con más usuarios activos | Renovaciones | No renovar con menos hasta que la empresa dé de baja el excedente |
 | P-04, historial del usuario sacado | Nada | Lo conserva y puede pasar a Individual |
 | Créditos o cantidades | Entrega 2 | Saldos por servicio |
-| Cámara del alumno visible | Entrega 4 | Solo para el profesor |
+| Cámara del alumno visible | Entrega 4A | Visible para toda la clase (estilo Zoom), apagada hasta que el alumno la prenda |
+| Qué significa "grupos" | Entrega 4A | Clase grupal, más división en salas chicas |
 | Compra in-app | App móvil | La PWA cobra por web |
 | Mercado y pasarela | Entrega 5 | Uruguay primero |
 | P-05 a P-07, Modo Personalizado | Entrega 5 | Sin propuesta: es una definición de producto |
@@ -191,7 +210,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | Riesgo | Cómo se reduce |
 |---|---|
 | Las tiendas rechazan el modelo de cobro | Validarlo antes de empezar la app móvil |
-| El en vivo no llega a 100 alumnos o sale caro | Prueba técnica y cálculo de costo por clase al inicio de la entrega 4 |
+| El en vivo no llega a 100 alumnos o sale caro | Prueba técnica y cálculo de costo por clase al inicio de la entrega 4A |
 | Errores en créditos o cupos | Movimientos que no se editan, bloqueos y pruebas de simultaneidad |
 | Fecha de nacimiento, aptitud física y cámara son datos sensibles | Pedir lo mínimo, registrar consentimiento y consultar a un abogado por la Ley 18.331 |
 | Alcance muy grande (122 RF y 25 RQ) | Cada entrega se puede usar sola; nada de la 7 antes del piloto |
@@ -200,7 +219,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 
 Por ahora todo se trabaja en local (decisión de Jorge, 16/12/2026).
 
-1. Empezar la entrega 2, el portal de Leandro.
+1. Elegir qué va primero: el prototipo local de la sala en vivo (propuesta, porque es la parte con más riesgo técnico) o la entrega 2, el portal de Leandro.
 2. Antes de publicar: confirmar qué cuenta usar en GitHub, Vercel y Supabase, y contratar el envío de mails (Resend) con un dominio propio.
 
 Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.
