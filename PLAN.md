@@ -26,7 +26,7 @@ TypeScript en todo el proyecto, para compartir tipos y reglas entre backend y we
 | En vivo | LiveKit | Validar con una prueba de 100 alumnos antes de comprometerse |
 | On-demand | Mux o Cloudflare Stream | Se elige en la entrega 6, comparando costos |
 | Pagos web | Mercado Pago o dLocal | Depende del mercado objetivo |
-| Hosting | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | Cuentas que Jorge ya tiene |
+| Hosting, más adelante | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | Falta confirmar las cuentas. El plan gratuito de Vercel es para uso no comercial: verificar antes del lanzamiento |
 
 Video, pagos, email y push van detrás de interfaces propias, con una versión simulada para desarrollo. Así se avanza sin contratar proveedores.
 
@@ -194,8 +194,9 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 
 ## 9. Próximo paso
 
-1. Publicar las entregas 0 y 1 en Supabase y Vercel.
-2. Contratar el envío de mails (Resend) con un dominio propio: sin eso, las invitaciones no llegan en producción.
-3. Empezar la entrega 2, el portal de Leandro.
+Por ahora todo se trabaja en local (decisión de Jorge, 16/12/2026).
+
+1. Empezar la entrega 2, el portal de Leandro.
+2. Antes de publicar: confirmar qué cuenta usar en GitHub, Vercel y Supabase, y contratar el envío de mails (Resend) con un dominio propio.
 
 Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.
