@@ -20,3 +20,9 @@ export class ZodPipe<T extends z.ZodType> implements PipeTransform<unknown, z.ou
 /** Documenta el cuerpo en OpenAPI a partir del mismo esquema que lo valida. */
 export const Accepts = (schema: z.ZodType) =>
   applyDecorators(ApiBody({ schema: z.toJSONSchema(schema, { io: 'input', target: 'openapi-3.0', unrepresentable: 'any' }) as never }));
+
+/** En acciones sobre muchas filas, un rechazo se informa y se sigue; un error inesperado corta. */
+export function rejection(e: unknown): string {
+  if (e instanceof HttpException) return (e.getResponse() as { message: string }).message;
+  throw e;
+}

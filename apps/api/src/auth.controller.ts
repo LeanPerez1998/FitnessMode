@@ -1,12 +1,12 @@
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
-import { isEmail, normalizeEmail, type Me } from '@fm/domain';
+import type { Me } from '@fm/domain';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { AllowPendingMfa, Cookies, CurrentAuth, Public } from './auth.guard.js';
 import { AuthService, type Auth } from './auth.service.js';
+import { email } from './fields.js';
 import { Accepts, ZodPipe } from './http.js';
 
-export const email = z.string('Escribí un mail').transform(normalizeEmail).refine(isEmail, 'Revisá el mail: no parece válido');
 const password = z.string('Escribí una contraseña').min(10, 'La contraseña necesita al menos 10 caracteres').max(200);
 const name = z.string('Escribí tu nombre').trim().min(1, 'Escribí tu nombre').max(120);
 const token = z.string().min(1).max(200);

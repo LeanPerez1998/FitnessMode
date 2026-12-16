@@ -6,10 +6,10 @@ import {
 import { audit } from './audit.js';
 import { AuthService } from './auth.service.js';
 import { CONFIG, type Config } from './config.js';
-import { contractInForce, dateOnly } from './contract.js';
+import { asDate, contractInForce, dateOnly } from './contract.js';
 import { Clock, Db, isUniqueViolation, type Tx } from './db.js';
 import type { Prisma } from './generated/client.js';
-import { fail } from './http.js';
+import { fail, rejection } from './http.js';
 import { Mailer, type Mail } from './mail.js';
 
 const companyInclude = {
@@ -33,10 +33,11 @@ export interface NewCompany {
   endsOn?: string;
   autoRenew: boolean;
   adminEmail: string;
+  /** Contacto que se convierte en esta empresa (RF-88). */
+  contactId?: string;
 }
 
 const MAX_IMPORT = 500;
-const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 @Injectable()
 export class CompaniesService {
@@ -116,7 +117,7 @@ export class CompaniesService {
   // --- Administración (FitnessMode) ---
 
   async create(input: NewCompany, actorId: string): Promise<CompanyDto> {
-    const { licenses, adminEmail, planName, pricePerLicense, startsOn, endsOn, autoRenew, ...company } = input;
+    const { contactId, licenses, adminEmail, planName, pricePerLicense, startsOn, endsOn, autoRenew, ...company } = input;
     const { id, mail } = await this.db.$transaction(async (tx) => {
       const { id } = await tx.company.create({
         data: {
@@ -126,6 +127,11 @@ export class CompaniesService {
         },
       });
       await audit(tx, { actorId, action: 'company.created', entity: 'Company', entityId: id, after: { ...input } });
+      if (contactId) {
+        const { count } = await tx.contact.updateMany({ where: { id: contactId, stage: { not: 'CUSTOMER' } }, data: { companyId: id, stage: 'CUSTOMER', nextAction: null, nextActionOn: null } });
+        if (!count) throw fail(409, 'CONVERTED', 'Ese contacto ya es cliente.');
+        await audit(tx, { actorId, action: 'contact.converted', entity: 'Contact', entityId: contactId, after: { name: company.name } });
+      }
       return { id, mail: await this.linkAdmin(tx, id, company.name, adminEmail, actorId) };
     }).catch((e: unknown) => {
       if (isUniqueViolation(e)) throw fail(409, 'DUPLICATE', 'Ya hay una empresa con ese RUT.');
@@ -227,9 +233,7 @@ export class CompaniesService {
         mails.push(await this.add(companyId, email, actorId));
         added.push(email);
       } catch (e) {
-        const body = (e as { getResponse?: () => { message: string } }).getResponse?.();
-        if (!body) throw e;
-        rejected.push({ email, reason: body.message });
+        rejected.push({ email, reason: rejection(e) });
       }
     }
     return { added, rejected, emailSent: await this.mailer.send(...mails) };

@@ -20,14 +20,14 @@ La primera vez crea `.env`, la base local y datos de ejemplo.
 | http://localhost:3000/dev/correo | Mails que manda el sistema en desarrollo |
 | http://localhost:4000/api/docs | Documentación de la API |
 
-Los usuarios de prueba están en `.env` (`SEED_*`): Leandro, que configura el doble factor al entrar, y la administradora de Empresa Andes. Para empezar de cero, borrá `.data/`.
+Los usuarios de prueba están en `.env` (`SEED_*`): Leandro, que configura el doble factor al entrar, la administradora de Empresa Andes y alumnos como `ana@mail.test`. Todos usan la misma contraseña. Los precios de ejemplo son inventados. Para empezar de cero, borrá `.data/`.
 
 ## Estructura
 
 | Carpeta | Contenido |
 |---|---|
-| `packages/domain` | Reglas puras (licencias, período, CSV) y tipos compartidos |
-| `apps/api` | API: acceso, permisos, auditoría, empresas |
+| `packages/domain` | Reglas puras (licencias, planes, período, CSV) y tipos compartidos |
+| `apps/api` | API: acceso, permisos, auditoría, empresas, usuarios, paquetes, pagos, contactos |
 | `apps/web` | PWA: `/admin`, `/empresa`, `/inicio` y acceso |
 
 ## Comandos

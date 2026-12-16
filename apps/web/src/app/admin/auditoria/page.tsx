@@ -2,24 +2,40 @@
 import type { AuditDto } from '@fm/domain';
 import { useState } from 'react';
 import { Button, Field, Notice } from '@/components/ui';
-import { dateTime, useApi } from '@/lib/api';
+import { dateTime, shortDate, useApi } from '@/lib/api';
+import { KIND, LEVEL, METHOD, MODULE, ROLE, SOURCE, STAGE, USER_STATUS, VISIBILITY } from '@/lib/labels';
 
 const ACTIONS: Record<string, string> = {
   'company.created': 'Creó una empresa', 'company.licenses_expanded': 'Amplió licencias', 'company.admin_added': 'Agregó un administrador de empresa',
   'member.added': 'Agregó un usuario a la empresa', 'member.removed': 'Sacó un usuario de la empresa', 'user.activated': 'Activó su cuenta',
   'user.mfa_enabled': 'Configuró el doble factor', 'user.mfa_reset': 'Se reinició el doble factor', 'user.password_reset': 'Cambió su contraseña',
-  'user.logout_everywhere': 'Cerró todas sus sesiones', 'user.role_granted': 'Se asignó un rol',
+  'user.logout_everywhere': 'Cerró todas sus sesiones', 'user.role_granted': 'Sumó a alguien al equipo', 'user.role_changed': 'Cambió un rol', 'user.role_removed': 'Sacó a alguien del equipo',
+  'role.permissions_changed': 'Cambió los permisos de Soporte', 'user.invited': 'Invitó a un usuario', 'user.updated': 'Editó los datos de un usuario',
+  'user.status_changed': 'Cambió el estado de un usuario', 'users.exported': 'Exportó usuarios', 'plan.granted': 'Dio un plan', 'plan.extended': 'Extendió un plan',
+  'plan.canceled': 'Canceló un plan', 'credits.adjusted': 'Ajustó créditos', 'payment.registered': 'Registró un pago', 'payment.voided': 'Anuló un pago',
+  'payments.exported': 'Exportó pagos', 'service.created': 'Creó un servicio', 'service.updated': 'Editó un servicio', 'package.created': 'Creó un paquete',
+  'package.updated': 'Editó un paquete', 'package.price_changed': 'Cambió un precio', 'package.reordered': 'Cambió el orden de los paquetes',
+  'contact.created': 'Agregó un contacto', 'contact.updated': 'Editó un contacto', 'contact.moved': 'Movió un contacto de etapa', 'contact.converted': 'Convirtió un contacto en cliente',
 };
 const FACTS: Record<string, string> = {
   email: 'mail', licenses: 'licencias', role: 'rol', name: 'nombre', taxId: 'RUT', planName: 'plan', countsAsChange: 'cuenta como cambio',
   licenseHeldUntil: 'licencia retenida hasta', blockedUntil: 'mail bloqueado hasta', startsOn: 'inicio', endsOn: 'fin', adminEmail: 'administrador',
   pricePerLicense: 'precio por licencia', currency: 'moneda', autoRenew: 'renovación automática', billingEmail: 'facturación', paymentTerms: 'condiciones de pago', country: 'país',
+  phone: 'teléfono', status: 'estado', source: 'tipo', credits: 'créditos', service: 'servicio', amount: 'monto', method: 'método', paidOn: 'fecha del pago', reference: 'referencia',
+  kind: 'tipo', durationMin: 'minutos', capacity: 'cupo', active: 'activo', includes: 'incluye', validityDays: 'días de vigencia', visibility: 'visibilidad', base: 'es plan base',
+  validFrom: 'rige desde', UYU: 'UYU', USD: 'USD', contactSource: 'origen', stage: 'etapa', interest: 'interés', nextAction: 'próxima acción', rows: 'filas', ...MODULE,
 };
-const ENTITIES = { '': 'Todo', Company: 'Empresas', Assignment: 'Licencias', User: 'Usuarios' };
+/** Cómo se lee cada código según el dato en el que aparece. */
+const CODES: Record<string, Record<string, string>> = {
+  role: ROLE, status: USER_STATUS, source: { PAYMENT: 'pago', COURTESY: 'cortesía' }, method: METHOD, kind: KIND, contactSource: SOURCE, stage: STAGE,
+  visibility: Object.fromEntries(Object.entries(VISIBILITY).map(([k, v]) => [k, v.label])), ...Object.fromEntries(Object.keys(MODULE).map((m) => [m, LEVEL])),
+};
+const ENTITIES = { '': 'Todo', Company: 'Empresas', Assignment: 'Licencias', User: 'Usuarios', Payment: 'Pagos', Package: 'Paquetes', Service: 'Servicios', Contact: 'Contactos', Role: 'Permisos' };
 
-const value = (v: unknown) => v === true ? 'sí' : v === false ? 'no' : typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? dateTime(v) : String(v);
+const value = (k: string, v: unknown) => CODES[k]?.[String(v)] ?? (v === true ? 'sí' : v === false ? 'no' : typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? dateTime(v)
+  : typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? shortDate(v) : String(v));
 const facts = (o: unknown) => Object.entries(o as Record<string, unknown>)
-  .filter(([k, v]) => v !== null && k in FACTS).map(([k, v]) => `${FACTS[k]}: ${value(v)}`).join(' · ');
+  .filter(([k, v]) => v !== null && k in FACTS).map(([k, v]) => `${FACTS[k]}: ${value(k, v)}`).join(' · ');
 
 export default function Audit() {
   const [q, setQ] = useState('');

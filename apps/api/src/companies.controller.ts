@@ -1,25 +1,22 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
 import { z } from 'zod';
 import { AuditService } from './audit.js';
-import { email } from './auth.controller.js';
 import { CurrentAuth, RequirePermission, RequireRole } from './auth.guard.js';
 import type { Auth } from './auth.service.js';
 import { CompaniesService } from './companies.service.js';
+import { amount, csv as Csv, day, email, text } from './fields.js';
 import { Accepts, fail, ZodPipe } from './http.js';
 
-const text = (max = 200) => z.string('Completá este dato').trim().min(1, 'Completá este dato').max(max);
-const day = z.iso.date('Elegí una fecha');
 const licenses = z.number('Indicá cuántas licencias').int().min(1, 'Como mínimo, 1 licencia').max(5000, 'Hasta 5000 licencias');
 
 const Company = z.object({
   name: text(), taxId: text(30), country: z.string().regex(/^[A-Z]{2}$/, 'Elegí un país'), currency: z.enum(['UYU', 'USD']),
   billingEmail: email, paymentTerms: text().optional(), planName: text(),
-  pricePerLicense: z.string().regex(/^\d{1,9}(\.\d{1,2})?$/, 'Escribí un precio válido').optional(),
-  licenses, startsOn: day, endsOn: day.optional(), autoRenew: z.boolean(), adminEmail: email,
+  pricePerLicense: amount.optional(),
+  licenses, startsOn: day, endsOn: day.optional(), autoRenew: z.boolean(), adminEmail: email, contactId: z.uuid().optional(),
 }).refine((c) => !c.endsOn || c.endsOn >= c.startsOn, { path: ['endsOn'], message: 'La fecha de fin es anterior a la de inicio' });
 const Expand = z.object({ total: licenses, reason: text(500) });
 const Email = z.object({ email });
-const Csv = z.object({ csv: z.string().min(1, 'El archivo está vacío').max(500_000, 'El archivo es demasiado grande') });
 const AuditFilter = z.object({ q: z.string().trim().max(100).optional(), entity: z.string().max(40).optional(), before: z.uuid().optional() });
 
 @Controller('admin')

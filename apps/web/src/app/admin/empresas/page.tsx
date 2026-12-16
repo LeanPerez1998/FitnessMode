@@ -1,16 +1,18 @@
 'use client';
-import type { CompanyDto } from '@fm/domain';
+import type { CompanyDto, ContactDto } from '@fm/domain';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Button, Check, Field, Modal, Notice, Pill, useSubmit } from '@/components/ui';
-import { api, useApi, useMe } from '@/lib/api';
+import { api, useApi, useCan } from '@/lib/api';
 
 export default function Companies() {
   const { data, error } = useApi<CompanyDto[]>('/admin/companies');
-  const { data: me } = useMe();
+  const router = useRouter();
+  const contactId = useSearchParams().get('contacto');
+  const contact = useApi<ContactDto>(contactId ? `/admin/contacts/${contactId}` : null);
   const [creating, setCreating] = useState(false);
-  const canEdit = ['EDIT', 'APPROVE'].includes(me?.permissions.COMPANIES ?? '');
+  const canEdit = useCan()('COMPANIES', 'EDIT');
   return (
     <div className="stack">
       <div className="row between">
@@ -29,14 +31,16 @@ export default function Companies() {
           </Link>
         ))}
       </div>
+      {contact.error && <Notice>{contact.error.message}</Notice>}
       {creating && <NewCompany onClose={() => setCreating(false)} />}
+      {canEdit && contact.data && <NewCompany contact={contact.data} onClose={() => router.replace('/admin/empresas')} />}
     </div>
   );
 }
 
 const COUNTRIES = { UY: 'Uruguay', AR: 'Argentina', BR: 'Brasil', CL: 'Chile', PY: 'Paraguay', US: 'Estados Unidos' };
 
-function NewCompany({ onClose }: { onClose: () => void }) {
+function NewCompany({ contact, onClose }: { contact?: ContactDto; onClose: () => void }) {
   const router = useRouter();
   const form = useSubmit(async (d) => {
     const text = (k: string) => String(d.get(k) ?? '').trim() || undefined;
@@ -44,7 +48,7 @@ function NewCompany({ onClose }: { onClose: () => void }) {
       name: text('name'), taxId: text('taxId'), country: text('country'), currency: text('currency'), billingEmail: text('billingEmail'),
       paymentTerms: text('paymentTerms'), planName: text('planName'), pricePerLicense: text('pricePerLicense')?.replace(',', '.'),
       licenses: text('licenses') ? Number(text('licenses')) : undefined, startsOn: text('startsOn'), endsOn: text('endsOn'),
-      autoRenew: d.has('autoRenew'), adminEmail: text('adminEmail'),
+      autoRenew: d.has('autoRenew'), adminEmail: text('adminEmail'), contactId: contact?.id,
     });
     router.push(`/admin/empresas/${c.id}`);
   });
@@ -54,7 +58,7 @@ function NewCompany({ onClose }: { onClose: () => void }) {
       <form className="stack" onSubmit={form.onSubmit} noValidate>
         {form.error && <Notice>{form.error}</Notice>}
         <div className="grid2">
-          <Field label="Razón social" name="name" error={f.name} />
+          <Field label="Razón social" name="name" defaultValue={contact?.companyName ?? contact?.name} error={f.name} />
           <Field label="RUT" name="taxId" error={f.taxId} />
           <div className="field"><label htmlFor="country">País</label><select id="country" name="country">{Object.entries(COUNTRIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
           <Field label="Mail de facturación" name="billingEmail" type="email" error={f.billingEmail} />
@@ -71,7 +75,7 @@ function NewCompany({ onClose }: { onClose: () => void }) {
         <Field label="Condiciones de pago (opcional)" name="paymentTerms" error={f.paymentTerms} />
         <Check name="autoRenew" defaultChecked label="Se renueva sola al vencer" />
         <h3>Quién la administra</h3>
-        <Field label="Mail del administrador de la empresa" name="adminEmail" type="email" hint="Le mandamos una invitación para crear su cuenta" error={f.adminEmail} />
+        <Field label="Mail del administrador de la empresa" name="adminEmail" type="email" defaultValue={contact?.email ?? undefined} hint="Le mandamos una invitación para crear su cuenta" error={f.adminEmail} />
         <div className="actions"><Button kind="text" onClick={onClose}>Cancelar</Button><Button type="submit" busy={form.busy}>Crear empresa</Button></div>
       </form>
     </Modal>

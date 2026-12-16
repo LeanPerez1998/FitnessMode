@@ -4,16 +4,15 @@ import Link from 'next/link';
 import { use, useState } from 'react';
 import { Members, Summary } from '@/components/company';
 import { Button, Field, Icon, Modal, Notice, Pill, useSubmit } from '@/components/ui';
-import { api, shortDate, useApi, useMe } from '@/lib/api';
+import { api, shortDate, useApi, useCan } from '@/lib/api';
 
 export default function Company({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { data: c, error, mutate } = useApi<CompanyDto>(`/admin/companies/${id}`);
   const users = useApi<CompanyUsersDto>(`/admin/companies/${id}/users`);
-  const { data: me } = useMe();
   const [open, setOpen] = useState<'licenses' | 'admin'>();
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>();
-  const canEdit = ['EDIT', 'APPROVE'].includes(me?.permissions.COMPANIES ?? '');
+  const canEdit = useCan()('COMPANIES', 'EDIT');
   const close = () => setOpen(undefined);
 
   const invite = async (email: string) => {

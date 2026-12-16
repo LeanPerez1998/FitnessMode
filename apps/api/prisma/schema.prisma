@@ -42,6 +42,7 @@ model User {
   id                String        @id @default(uuid(7)) @db.Uuid
   email             String        @unique
   name              String?
+  phone             String?
   passwordHash      String?
   status            UserStatus
   emailVerifiedAt   DateTime?     @db.Timestamptz
@@ -57,6 +58,11 @@ model User {
   assignments       Assignment[]
   companyAdmin      CompanyAdmin?
   auditLogs         AuditLog[]
+  plans             Plan[]
+  payments          Payment[]
+  notes             Note[]        @relation("about")
+  notesWritten      Note[]        @relation("author")
+  contacts          Contact[]
 }
 
 model UserRole {
@@ -137,6 +143,8 @@ model Company {
   licenses     License[]
   assignments  Assignment[]
   admins       CompanyAdmin[]
+  packages     Package[]
+  contacts     Contact[]
 }
 
 model Contract {
@@ -188,4 +196,231 @@ model Assignment {
   @@index([companyId, endedAt])
   @@index([userId])
   @@index([licenseId])
+}
+
+enum ServiceKind {
+  GROUP_LIVE
+  ONE_ON_ONE
+  ON_DEMAND
+}
+
+enum Visibility {
+  PUBLIC
+  HIDDEN
+  COMPANY
+}
+
+enum Currency {
+  UYU
+  USD
+}
+
+enum PlanSource {
+  PAYMENT
+  COURTESY
+}
+
+enum PaymentMethod {
+  TRANSFER
+  CASH
+  BARTER
+}
+
+enum PaymentStatus {
+  APPROVED
+  VOIDED
+}
+
+enum ContactSource {
+  INSTAGRAM
+  WHATSAPP
+  WEB
+  REFERRAL
+  EVENT
+  OTHER
+}
+
+enum ContactStage {
+  NEW
+  CONTACTED
+  CALL
+  TRIAL
+  CUSTOMER
+  LOST
+}
+
+enum NoteKind {
+  NOTE
+  CALL
+  MESSAGE
+}
+
+model Service {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  name        String        @unique
+  description String?
+  kind        ServiceKind
+  discipline  String?
+  durationMin Int?
+  capacity    Int?
+  active      Boolean       @default(true)
+  createdAt   DateTime      @default(now()) @db.Timestamptz
+  items       PackageItem[]
+  planItems   PlanItem[]
+}
+
+model Package {
+  id           String         @id @default(uuid(7)) @db.Uuid
+  name         String         @unique
+  description  String?
+  // true: es el plan de la persona, y solo puede haber uno vigente. false: se suma al plan.
+  base         Boolean
+  validityDays Int
+  visibility   Visibility
+  companyId    String?        @db.Uuid
+  featured     Boolean        @default(false)
+  position     Int            @default(0)
+  active       Boolean        @default(true)
+  createdAt    DateTime       @default(now()) @db.Timestamptz
+  company      Company?       @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  items        PackageItem[]
+  prices       PackagePrice[]
+  plans        Plan[]
+
+  @@index([companyId])
+}
+
+// quantity null: sin límite mientras el plan esté vigente.
+model PackageItem {
+  packageId String  @db.Uuid
+  serviceId String  @db.Uuid
+  quantity  Int?
+  package   Package @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  service   Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+
+  @@id([packageId, serviceId])
+  @@index([serviceId])
+}
+
+// El precio vigente es el último que ya empezó. Lo vendido guarda su propio monto en Payment.
+model PackagePrice {
+  packageId String   @db.Uuid
+  currency  Currency
+  validFrom DateTime @db.Date
+  amount    Decimal  @db.Decimal(12, 2)
+  package   Package  @relation(fields: [packageId], references: [id], onDelete: Cascade)
+
+  @@id([packageId, currency, validFrom])
+}
+
+// Copia del paquete al momento de darlo: editar el paquete no cambia lo ya entregado.
+model Plan {
+  id        String     @id @default(uuid(7)) @db.Uuid
+  userId    String     @db.Uuid
+  packageId String     @db.Uuid
+  name      String
+  base      Boolean
+  source    PlanSource
+  startsOn  DateTime   @db.Date
+  endsOn    DateTime   @db.Date
+  createdAt DateTime   @db.Timestamptz
+  endedAt   DateTime?  @db.Timestamptz
+  user      User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  package   Package    @relation(fields: [packageId], references: [id], onDelete: Restrict)
+  items     PlanItem[]
+  payment   Payment?
+
+  @@index([userId])
+  @@index([packageId])
+  @@index([endsOn])
+}
+
+model PlanItem {
+  id        String       @id @default(uuid(7)) @db.Uuid
+  planId    String       @db.Uuid
+  serviceId String       @db.Uuid
+  unlimited Boolean
+  plan      Plan         @relation(fields: [planId], references: [id], onDelete: Restrict)
+  service   Service      @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  moves     CreditMove[]
+
+  @@unique([planId, serviceId])
+  @@index([serviceId])
+}
+
+// El saldo es la suma de los movimientos. Solo se agrega, igual que AuditLog.
+model CreditMove {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  planItemId String   @db.Uuid
+  delta      Int
+  reason     String
+  actorId    String?  @db.Uuid
+  at         DateTime @db.Timestamptz
+  planItem   PlanItem @relation(fields: [planItemId], references: [id], onDelete: Restrict)
+
+  @@index([planItemId])
+}
+
+model Payment {
+  id        String        @id @db.Uuid
+  userId    String        @db.Uuid
+  planId    String        @unique @db.Uuid
+  amount    Decimal       @db.Decimal(12, 2)
+  currency  Currency
+  method    PaymentMethod
+  status    PaymentStatus @default(APPROVED)
+  paidOn    DateTime      @db.Date
+  reference String?
+  createdAt DateTime      @db.Timestamptz
+  user      User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  plan      Plan          @relation(fields: [planId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([paidOn])
+}
+
+model Contact {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  name         String
+  email        String?
+  phone        String?
+  phoneKey     String?
+  companyName  String?
+  isCompany    Boolean       @default(false)
+  source       ContactSource
+  interest     String?
+  stage        ContactStage  @default(NEW)
+  nextAction   String?
+  nextActionOn DateTime?     @db.Date
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
+  userId       String?       @db.Uuid
+  companyId    String?       @db.Uuid
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  company      Company?      @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  notes        Note[]
+
+  @@index([email])
+  @@index([phoneKey])
+  @@index([stage])
+  @@index([userId])
+  @@index([companyId])
+}
+
+// Sobre un usuario o sobre un contacto, nunca ambos (CHECK en la migración).
+model Note {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  kind      NoteKind
+  body      String
+  at        DateTime @default(now()) @db.Timestamptz
+  authorId  String   @db.Uuid
+  userId    String?  @db.Uuid
+  contactId String?  @db.Uuid
+  author    User     @relation("author", fields: [authorId], references: [id], onDelete: Restrict)
+  user      User?    @relation("about", fields: [userId], references: [id], onDelete: Restrict)
+  contact   Contact? @relation(fields: [contactId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([contactId])
+  @@index([authorId])
 }

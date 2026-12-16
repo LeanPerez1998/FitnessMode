@@ -12,6 +12,7 @@ import { Clock, Db, isUniqueViolation, type Tx } from './db.js';
 import type { Prisma, TokenPurpose } from './generated/client.js';
 import { fail } from './http.js';
 import { Mailer, type Mail } from './mail.js';
+import { PlansService } from './plans.service.js';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -45,6 +46,7 @@ export class AuthService {
     private readonly db: Db,
     private readonly mailer: Mailer,
     private readonly clock: Clock,
+    private readonly plans: PlansService,
     @Inject(CONFIG) private readonly config: Config,
   ) {
     this.jwtKey = deriveKey(config.APP_SECRET, 'jwt');
@@ -116,6 +118,10 @@ export class AuthService {
    */
   async inviteUser(tx: Tx, email: string, role: Role, text: string): Promise<{ user: { id: string; email: string }; mail: Mail }> {
     const existing = await tx.user.findUnique({ where: { email } });
+    // Una suspensión de FitnessMode no se levanta porque una empresa vuelva a invitar a la persona.
+    if (existing && (existing.status === 'SUSPENDED' || existing.status === 'DISABLED')) {
+      throw fail(409, 'ACCOUNT_DISABLED', 'No se puede habilitar ese mail. Escribinos para resolverlo.');
+    }
     const ready = existing?.emailVerifiedAt != null;
     const user = existing
       ? ready ? existing : await tx.user.update({ where: { id: existing.id }, data: { status: 'INVITED', passwordHash: null } })
@@ -315,15 +321,19 @@ export class AuthService {
   }
 
   async me(auth: Auth): Promise<Me> {
-    const [permissions, assignment] = await Promise.all([
+    const [permissions, assignment, plans] = await Promise.all([
       auth.mfa === 'ok' ? this.permissions(auth.roles) : {},
       this.db.assignment.findFirst({ where: { userId: auth.userId, endedAt: null }, include: { company: { include: { contract: true } } } }),
+      this.plans.plansOf(auth.userId, true),
     ]);
     const contract = assignment?.company.contract;
-    const active = !!contract && contractInForce(contract, localDate(this.clock.now(), this.config.TIME_ZONE));
+    const byCompany = !!contract && contractInForce(contract, localDate(this.clock.now(), this.config.TIME_ZONE));
+    const live = plans.filter((p) => p.state === 'ACTIVE');
+    const own = live.find((p) => p.base) ?? live[0];
     return {
       id: auth.userId, email: auth.email, name: auth.name, roles: auth.roles, companyAdminOf: auth.company, permissions, mfa: auth.mfa,
-      access: { active, companyName: assignment?.company.name ?? null, planName: active ? contract.planName : null },
+      access: { active: byCompany || !!own, companyName: assignment?.company.name ?? null, planName: byCompany ? contract.planName : own?.name ?? null },
+      plans,
     };
   }
 

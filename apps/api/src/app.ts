@@ -8,10 +8,17 @@ import { AuthController } from './auth.controller.js';
 import { AuthGuard, Cookies, Public } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { AdminController, CompanyController } from './companies.controller.js';
+import { CatalogService } from './catalog.service.js';
 import { CompaniesService } from './companies.service.js';
 import { CONFIG, loadConfig, type Config } from './config.js';
+import { ContactsService } from './contacts.service.js';
+import { DashboardService } from './dashboard.service.js';
 import { Clock, Db } from './db.js';
 import { Mailer } from './mail.js';
+import { PlansService } from './plans.service.js';
+import { CatalogController, ContactsController, DashboardController, PaymentsController, TeamController, UsersController } from './portal.controller.js';
+import { TeamService } from './team.service.js';
+import { UsersService } from './users.service.js';
 
 @Controller()
 class SystemController {
@@ -32,11 +39,11 @@ class SystemController {
 }
 
 @Module({
-  controllers: [SystemController, AuthController, AdminController, CompanyController],
+  controllers: [SystemController, AuthController, AdminController, CompanyController, DashboardController, UsersController, PaymentsController, CatalogController, ContactsController, TeamController],
   providers: [
     { provide: CONFIG, useFactory: () => loadConfig() },
     { provide: APP_GUARD, useClass: AuthGuard },
-    Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService,
+    Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService, PlansService, UsersService, CatalogService, ContactsService, TeamService, DashboardService,
   ],
 })
 export class AppModule {}

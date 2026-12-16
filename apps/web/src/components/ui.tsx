@@ -1,16 +1,27 @@
 'use client';
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { ApiError } from '@/lib/api';
+import type { Tone } from '@/lib/labels';
 import { LogoMark } from './logo-mark';
 
 const PATHS = {
   company: 'M4 20V6l8-3v17M12 9h8v11M7 9h2M7 13h2M15 13h2M15 17h2',
   audit: 'M5 4h14v16H5zM9 9h6M9 13h6M9 17h3',
+  home: 'M4 11l8-6 8 6v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z',
+  users: 'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c1-4 4-6 7-6s6 2 7 6M17 4a4 4 0 010 7M19 15c2 1 3 3 3 6',
+  contacts: 'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',
+  packages: 'M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8',
+  payments: 'M3 6h18v13H3zM3 10h18M7 15h4',
+  team: 'M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 12l2 2 4-4',
+  more: 'M5 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM12 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zM19 10.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z',
+  up: 'M12 19V6M6 12l6-6 6 6',
+  down: 'M12 5v13M6 12l6 6 6-6',
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M15 6l-6 6 6 6',
   logout: 'M10 4H5v16h5M14 8l4 4-4 4M8 12h10',
 };
-export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
+export type IconName = keyof typeof PATHS;
+export const Icon = ({ name }: { name: IconName }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
 );
 
@@ -31,6 +42,39 @@ export function Field({ label, error, hint, ...input }: InputHTMLAttributes<HTML
   );
 }
 
+export function Select({ label, error, hint, options, ...select }: SelectHTMLAttributes<HTMLSelectElement> & { label: string; error?: string; hint?: string; options: Record<string, string> | string[][] }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} aria-invalid={!!error} aria-describedby={error || hint ? `${id}-h` : undefined} {...select}>
+        {(Array.isArray(options) ? options : Object.entries(options)).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+      {(error || hint) && <small id={`${id}-h`} className={error ? 'error' : ''}>{error ?? hint}</small>}
+    </div>
+  );
+}
+
+export function TextArea({ label, error, hint, ...input }: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: string; error?: string; hint?: string }) {
+  const id = useId();
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <textarea id={id} rows={3} aria-invalid={!!error} aria-describedby={error || hint ? `${id}-h` : undefined} {...input} />
+      {(error || hint) && <small id={`${id}-h`} className={error ? 'error' : ''}>{error ?? hint}</small>}
+    </div>
+  );
+}
+
+/** Opciones excluyentes, en fila. Se desplaza de costado si no entra. */
+export function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string; count?: number }[]; onChange: (v: T) => void }) {
+  return (
+    <div className="chips" role="group" aria-label={label}>
+      {options.map((o) => <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>{o.label}{o.count !== undefined && <span>{o.count}</span>}</button>)}
+    </div>
+  );
+}
+
 export const Check = ({ label, ...input }: InputHTMLAttributes<HTMLInputElement> & { label: ReactNode }) => (
   <label className="check"><input type="checkbox" {...input} /><span>{label}</span></label>
 );
@@ -38,17 +82,22 @@ export const Check = ({ label, ...input }: InputHTMLAttributes<HTMLInputElement>
 export const Notice = ({ tone = 'error', children }: { tone?: 'error' | 'success' | 'warning' | 'info'; children: ReactNode }) => (
   <p className={`notice ${tone}`} role={tone === 'error' ? 'alert' : 'status'}>{children}</p>
 );
-export const Pill = ({ tone, children }: { tone: 'success' | 'warning' | 'error' | 'info' | 'neutral'; children: ReactNode }) => <span className={`pill ${tone}`}>{children}</span>;
+export const Pill = ({ tone, children }: { tone: Tone; children: ReactNode }) => <span className={`pill ${tone}`}>{children}</span>;
 
 /** Estado de envío de un formulario: ocupado, error general y errores por campo. */
 export function useSubmit(action: (data: FormData) => Promise<void>) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const [touched, setTouched] = useState<string[]>([]);
+  /** El error de un campo se va cuando la persona lo corrige. */
+  const clear = (name: string) => setTouched((t) => [...t, name]);
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+    e.currentTarget.oninput = (ev) => clear((ev.target as HTMLInputElement).name);
     setBusy(true);
     setError(null);
+    setTouched([]);
     try {
       await action(data);
     } catch (err) {
@@ -57,8 +106,10 @@ export function useSubmit(action: (data: FormData) => Promise<void>) {
       setBusy(false);
     }
   };
-  const fields = error?.fields ?? {};
-  return { busy, onSubmit, fields, error: error && !Object.keys(fields).length ? error.message : null };
+  const all = error?.fields ?? {};
+  // La API nombra "prices.UYU" lo que el formulario llama "UYU".
+  const fields = Object.fromEntries(Object.entries(all).filter(([k]) => !touched.includes(k.split('.').pop()!)));
+  return { busy, onSubmit, clear, fields, error: error && !Object.keys(all).length ? error.message : null, code: error?.code };
 }
 
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -74,6 +125,64 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
       <header><h2 id={id}>{title}</h2><button type="button" className="icon-btn" aria-label="Cerrar" onClick={onClose}><Icon name="close" /></button></header>
       {children}
     </dialog>
+  );
+}
+
+/** Acción que pide motivo: queda en el log de auditoría. `children` suma campos propios. */
+export function ReasonModal({ title, intro, confirm, danger, onClose, action, children }: {
+  title: string; intro?: ReactNode; confirm: string; danger?: boolean; onClose: () => void;
+  action: (reason: string, data: FormData) => Promise<void>; children?: (fields: Record<string, string>) => ReactNode;
+}) {
+  const form = useSubmit(async (d) => { await action(String(d.get('reason') ?? ''), d); onClose(); });
+  return (
+    <Modal title={title} onClose={onClose}>
+      <form className="stack" onSubmit={form.onSubmit} noValidate>
+        {form.error && <Notice>{form.error}</Notice>}
+        {intro && <p>{intro}</p>}
+        {children?.(form.fields)}
+        <Field label="Motivo" name="reason" hint="Queda en el log de auditoría" error={form.fields.reason} />
+        <div className="actions"><Button kind="text" onClick={onClose}>Volver</Button><Button type="submit" kind={danger ? 'danger' : 'primary'} busy={form.busy}>{confirm}</Button></div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Elige un CSV y manda su contenido. Se puede volver a elegir el mismo archivo. */
+export function CsvButton({ children, onText }: { children: ReactNode; onText: (csv: string) => Promise<void> }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  return (
+    <>
+      <input ref={ref} type="file" accept=".csv,text/csv,text/plain" hidden onChange={async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        setBusy(true);
+        try { await onText(await readCsv(file)); } finally { setBusy(false); }
+      }} />
+      <Button kind="secondary" busy={busy} onClick={() => ref.current!.click()}>{children}</Button>
+    </>
+  );
+}
+
+/** Excel en Windows suele guardar el CSV en Windows-1252, no en UTF-8. */
+async function readCsv(file: File): Promise<string> {
+  const bytes = await file.arrayBuffer();
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+export function Pager({ page, size, total, onPage }: { page: number; size: number; total: number; onPage: (p: number) => void }) {
+  if (total <= size) return null;
+  return (
+    <div className="row between">
+      <Button kind="secondary" disabled={!page} onClick={() => onPage(page - 1)}>Anteriores</Button>
+      <small>{page * size + 1}–{Math.min(total, (page + 1) * size)} de {total}</small>
+      <Button kind="secondary" disabled={(page + 1) * size >= total} onClick={() => onPage(page + 1)}>Siguientes</Button>
+    </div>
   );
 }
 

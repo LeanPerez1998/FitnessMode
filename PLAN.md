@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.3 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 y 1 construidas, sin publicar todavía
+Versión 0.4 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0, 1 y 2 construidas, sin publicar todavía
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -67,7 +67,7 @@ Efectos sobre los requerimientos:
 |---|---|---|---|
 | 0 | Base técnica y PWA | M | **Construida** |
 | 1 | Licencias Empresarial | M | **Construida** |
-| 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | 0 |
+| 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | **Construida** |
 | 3 | Agenda, profesores y reservas | L | 2 |
 | 4A | **Clases en vivo grupales con cámara** | XL | La sala, nada. Conectarla a reservas, la 3 |
 | 4B | PWA del alumno (**piloto**) | L | 3 y 4A |
@@ -83,7 +83,6 @@ Efectos sobre los requerimientos:
 - Log de auditoría: quién, cuándo, qué cambió y motivo (RF-58, RF-122).
 - Tokens de diseño, modo claro y oscuro, y componentes base.
 - PWA instalable, con pantalla sin conexión.
-- **Queda para la entrega 2:** la pantalla para editar permisos e invitar al equipo (RF-120, RF-121). Los permisos ya se aplican, con valores iniciales para Administrador y Soporte.
 
 **Lista cuando:** un comando levanta todo, Leandro entra con 2FA y cada cambio aparece en el log.
 
@@ -101,7 +100,26 @@ Efectos sobre los requerimientos:
 - Inicio, Usuarios y ficha, con motivo obligatorio en cada cambio de estado (RF-79 a RF-84).
 - Servicios y paquetes, con precios por moneda y vigentes por fecha (RF-90 a RF-95).
 - Pago manual y cortesías, que habilitan al usuario (RF-81, RF-112).
-- Contactos en lista y tablero (RF-85 a RF-89). Se puede mover después del piloto.
+- Contactos en lista y tablero (RF-85 a RF-89), que se convierten en usuario o en empresa sin perder el historial.
+- Equipo: invitar, cambiar rol, reiniciar el doble factor y editar qué puede hacer Soporte (RF-120, RF-121).
+
+**Cómo quedaron las reglas (propuestas de la sección 6, para confirmar):**
+
+- Saldo separado por servicio, sin canje. Cada unidad es una sesión.
+- Un solo plan base a la vez. Si se renueva antes, el nuevo empieza al terminar el actual; también se puede reemplazar. Los paquetes que "se suman al plan" se acumulan.
+- Lo vendido no cambia: editar un paquete o su precio solo afecta las ventas siguientes.
+- El vencimiento se calcula por fecha. Los movimientos de créditos no se editan ni se borran.
+- Dar cortesías, ajustar créditos, extender o cancelar un plan y anular un pago piden el permiso "Todo". Soporte no lo tiene de entrada.
+
+**Quedó afuera:**
+
+| Qué | Dónde va |
+|---|---|
+| Clases y llamadas en Inicio, profesores por servicio | Entrega 3 |
+| Contrato de empresa atado a un paquete: hoy el plan incluido es un texto libre, y hace falta para saber qué puede reservar cada empleado | Entrega 3, antes de reservas |
+| Avisos por push y contactos que entran solos desde la web o WhatsApp | Entregas 4B y 7 |
+| Renovación automática, reembolsos y pagos de empresas. Hoy solo se anula un pago mal cargado | Entrega 5 |
+| Buscador general y cambiar el mail de un usuario | Sin asignar |
 
 **Lista cuando:** Leandro crea un paquete, registra una transferencia y el usuario queda habilitado con sus créditos.
 
@@ -199,7 +217,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | P-02, excepciones de Leandro | Nada | Sí, con motivo y auditoría |
 | P-03, reducir licencias con más usuarios activos | Renovaciones | No renovar con menos hasta que la empresa dé de baja el excedente |
 | P-04, historial del usuario sacado | Nada | Lo conserva y puede pasar a Individual |
-| Créditos o cantidades | Entrega 2 | Saldos por servicio |
+| Créditos o cantidades | Nada: ya construido así | Saldos por servicio |
 | Cámara del alumno visible | Resuelta (16/12/2026) | Solo la ve el profesor; los alumnos no se ven entre sí |
 | Dividir la clase en salas chicas | Entrega 4A | No incluirlo |
 | Compra in-app | App móvil | La PWA cobra por web |
@@ -222,7 +240,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 
 Por ahora todo se trabaja en local (decisión de Jorge, 16/12/2026).
 
-1. Elegir qué va primero: el prototipo local de la sala en vivo (propuesta, porque es la parte con más riesgo técnico) o la entrega 2, el portal de Leandro.
+1. Elegir qué sigue: el prototipo local de la sala en vivo (propuesta, porque es la parte con más riesgo técnico) o la entrega 3, agenda y reservas.
 2. Antes de publicar: confirmar qué cuenta usar en GitHub, Vercel y Supabase, y contratar el envío de mails (Resend) con un dominio propio.
 
 Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.

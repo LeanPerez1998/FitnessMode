@@ -29,7 +29,7 @@ export async function startApp(overrides: Partial<Config> = {}) {
     at: (iso: string) => { now = new Date(iso); },
     reset: async () => {
       mailer.sent.length = 0;
-      await db.$executeRawUnsafe('TRUNCATE "User", "Company", "AuditLog", "RateLimit" CASCADE');
+      await db.$executeRawUnsafe('TRUNCATE "User", "Company", "AuditLog", "RateLimit", "Service", "Package", "Contact" CASCADE');
     },
     mailTo: (to: string) => mailer.sent.filter((m) => m.to === to).at(-1)!,
     tokenFor: (to: string) => t.mailTo(to).link!.url.split('#')[1]!,

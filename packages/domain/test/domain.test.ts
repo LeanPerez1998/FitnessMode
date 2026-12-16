@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decideRemoval, monthlyChangeCap, parseEmailsCsv, periodAt, pickLicense, summarize } from '../src/index.js';
+import { addDays, decideRemoval, monthlyChangeCap, nextStart, parseCsv, parseEmailsCsv, periodAt, phoneKey, planState, toCsv, pickLicense, summarize } from '../src/index.js';
 
 const ctx = (strategy: 'calendar_month' | 'billing_cycle' | 'rolling_30_days', contractStartsOn = '2026-01-31') => ({
   strategy, contractStartsOn, timeZone: 'America/Montevideo',
@@ -71,5 +71,44 @@ describe('CSV', () => {
   });
   it('acepta una lista sin encabezado', () => {
     expect(parseEmailsCsv('a@b.uy\nc@d.uy').emails).toEqual(['a@b.uy', 'c@d.uy']);
+  });
+});
+
+describe('planes', () => {
+  const plan = (startsOn: string, endsOn: string, ended = false) => ({ startsOn, endsOn, ended });
+
+  it('el último día está incluido', () => {
+    const p = plan('2026-12-01', '2026-12-30');
+    expect(['2026-11-30', '2026-12-01', '2026-12-30', '2026-12-31'].map((d) => planState(p, d))).toEqual(['UPCOMING', 'ACTIVE', 'ACTIVE', 'EXPIRED']);
+    expect(planState({ ...p, ended: true }, '2026-12-10')).toBe('CANCELED');
+  });
+
+  it('quien renueva antes de tiempo no pierde días', () => {
+    expect(nextStart([], '2026-12-16')).toBe('2026-12-16');
+    expect(nextStart([plan('2026-12-01', '2026-12-31'), plan('2027-01-01', '2027-01-30')], '2026-12-16')).toBe('2027-01-31');
+    expect(nextStart([plan('2026-12-01', '2026-12-31', true), plan('2026-01-01', '2026-01-30')], '2026-12-16')).toBe('2026-12-16');
+  });
+
+  it('suma días entre meses y años', () => {
+    expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
+  });
+});
+
+describe('planillas', () => {
+  it('lee comillas, separadores y saltos de línea dentro de una celda', () => {
+    expect(parseCsv('\uFEFFnombre;mail\r\n"Pérez; ""Ana""";ana@x.uy\r\n\r\n"dos\nlíneas";b@x.uy')).toEqual([
+      ['nombre', 'mail'], ['Pérez; "Ana"', 'ana@x.uy'], ['dos\nlíneas', 'b@x.uy'],
+    ]);
+    expect(parseCsv('a,b\n1,2')).toEqual([['a', 'b'], ['1', '2']]);
+  });
+
+  it('no exporta datos que Excel ejecutaría como fórmula', () => {
+    expect(toCsv([['=1+1', '+598', -5, null, 'a;b']])).toBe("\uFEFF'=1+1;'+598;-5;;\"a;b\"\r\n");
+  });
+
+  it('reconoce el mismo teléfono con y sin prefijo', () => {
+    expect(phoneKey('099 123 456')).toBe(phoneKey('+598 99 123 456'));
+    expect(phoneKey('123')).toBeNull();
   });
 });
