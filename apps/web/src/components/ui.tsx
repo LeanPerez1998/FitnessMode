@@ -13,7 +13,7 @@ export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
 );
 
-export const Logo = () => <span className="logo"><i aria-hidden="true" />FitnessZone</span>;
+export const Logo = () => <span className="logo"><i aria-hidden="true" />FitnessMode</span>;
 
 export function Button({ kind = 'primary', busy, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'danger' | 'text'; busy?: boolean }) {
   return <button type="button" {...rest} className={`btn ${kind}`} disabled={busy || rest.disabled} aria-busy={busy}>{busy ? 'Un momento…' : children}</button>;

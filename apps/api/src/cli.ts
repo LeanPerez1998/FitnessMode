@@ -1,8 +1,8 @@
 /**
  * Tareas de operación, para correr desde la máquina de quien administra:
- *   pnpm -F @fz/api admin seed                  datos de ejemplo (solo desarrollo)
- *   pnpm -F @fz/api admin invite-admin <mail>   primer administrador; imprime el enlace para activar
- *   pnpm -F @fz/api admin reset-2fa <mail>      si perdió el teléfono
+ *   pnpm -F @fm/api admin seed                  datos de ejemplo (solo desarrollo)
+ *   pnpm -F @fm/api admin invite-admin <mail>   primer administrador; imprime el enlace para activar
+ *   pnpm -F @fm/api admin reset-2fa <mail>      si perdió el teléfono
  */
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
@@ -39,7 +39,7 @@ async function seed() {
 
 async function inviteAdmin() {
   const mail = await db.$transaction(async (tx) => {
-    const r = await app.get(AuthService).inviteUser(tx, email, 'ADMIN', 'Vas a administrar FitnessZone.');
+    const r = await app.get(AuthService).inviteUser(tx, email, 'ADMIN', 'Vas a administrar FitnessMode.');
     await audit(tx, { actorId: null, action: 'user.role_granted', entity: 'User', entityId: r.user.id, after: { role: 'ADMIN' }, reason: 'CLI' });
     return r.mail;
   });

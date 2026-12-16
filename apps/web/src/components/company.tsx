@@ -1,5 +1,5 @@
 'use client';
-import type { CompanyUsersDto, MemberDto, SummaryDto } from '@fz/domain';
+import type { CompanyUsersDto, MemberDto, SummaryDto } from '@fm/domain';
 import { shortDate } from '@/lib/api';
 import { Button, Meter, Pill } from './ui';
 

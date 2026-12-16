@@ -1,6 +1,8 @@
-# FitnessZone: plan de desarrollo
+# FitnessMode: plan de desarrollo
 
 Versión 0.2 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 y 1 construidas, sin publicar todavía
+
+El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
 Se basa en `HANDOFF.md` y en los 15 mockups de `fitnesszone-handoff/mockups/`. Lo marcado como **Propuesta** es una recomendación, no una decisión tomada. No hay fechas: el tamaño de cada entrega es relativo (S, M, L, XL).
 

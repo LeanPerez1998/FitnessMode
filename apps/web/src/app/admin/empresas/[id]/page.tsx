@@ -1,5 +1,5 @@
 'use client';
-import type { CompanyDto, CompanyUsersDto } from '@fz/domain';
+import type { CompanyDto, CompanyUsersDto } from '@fm/domain';
 import Link from 'next/link';
 import { use, useState } from 'react';
 import { Members, Summary } from '@/components/company';

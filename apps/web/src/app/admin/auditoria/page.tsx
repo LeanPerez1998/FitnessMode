@@ -1,5 +1,5 @@
 'use client';
-import type { AuditDto } from '@fz/domain';
+import type { AuditDto } from '@fm/domain';
 import { useState } from 'react';
 import { Button, Field, Notice } from '@/components/ui';
 import { dateTime, useApi } from '@/lib/api';

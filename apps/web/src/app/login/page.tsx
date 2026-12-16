@@ -1,5 +1,5 @@
 'use client';
-import type { Me } from '@fz/domain';
+import type { Me } from '@fm/domain';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -48,7 +48,7 @@ function SecondFactor({ me, onDone }: { me: Me; onDone: () => Promise<unknown> }
   };
   if (me.mfa === 'setup' && !setup) {
     return (
-      <AuthCard title="Protegé tu cuenta" intro="Para administrar FitnessZone necesitás un segundo paso al entrar: un código que cambia cada 30 segundos en tu teléfono.">
+      <AuthCard title="Protegé tu cuenta" intro="Para administrar FitnessMode necesitás un segundo paso al entrar: un código que cambia cada 30 segundos en tu teléfono.">
         <form className="stack" onSubmit={prepare.onSubmit}>
           {prepare.error && <Notice>{prepare.error}</Notice>}
           <p>Instalá Google Authenticator, Microsoft Authenticator o 1Password y seguí.</p>

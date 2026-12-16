@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { LEVELS, localDate, type Level, type Me, type Module, type Role } from '@fz/domain';
+import { LEVELS, localDate, type Level, type Me, type Module, type Role } from '@fm/domain';
 import { jwtVerify, SignJWT } from 'jose';
 import QRCode from 'qrcode';
 import { audit } from './audit.js';
@@ -63,12 +63,12 @@ export class AuthService {
       // La respuesta es siempre la misma; solo el dueño del mail se entera de que ya tenía cuenta.
       if (existing?.emailVerifiedAt) {
         return {
-          to: input.email, subject: 'Ya tenés una cuenta en FitnessZone',
+          to: input.email, subject: 'Ya tenés una cuenta en FitnessMode',
           text: 'Alguien intentó registrarse con este mail, pero ya tenés una cuenta. Si fuiste vos, iniciá sesión.',
           link: { label: 'Iniciar sesión', url: `${this.config.WEB_URL}/login` },
         };
       }
-      if (existing?.status === 'INVITED') return this.inviteMail(tx, existing, 'Tenés una invitación pendiente en FitnessZone.');
+      if (existing?.status === 'INVITED') return this.inviteMail(tx, existing, 'Tenés una invitación pendiente en FitnessMode.');
       if (existing) {
         await tx.user.update({ where: { id: existing.id }, data });
         return this.verifyMail(tx, existing);
@@ -97,7 +97,7 @@ export class AuthService {
   private async verifyMail(tx: Tx, user: { id: string; email: string }): Promise<Mail> {
     const token = await this.issueToken(tx, user.id, 'VERIFY');
     return {
-      to: user.email, subject: 'Confirmá tu mail', text: 'Confirmá tu mail para empezar a usar FitnessZone.',
+      to: user.email, subject: 'Confirmá tu mail', text: 'Confirmá tu mail para empezar a usar FitnessMode.',
       link: { label: 'Confirmar mail', url: `${this.config.WEB_URL}/verificar#${token}` },
     };
   }
@@ -105,7 +105,7 @@ export class AuthService {
   async inviteMail(tx: Tx, user: { id: string; email: string }, text: string): Promise<Mail> {
     const token = await this.issueToken(tx, user.id, 'INVITE');
     return {
-      to: user.email, subject: 'Te invitaron a FitnessZone', text: `${text} Creá tu contraseña para entrar.`,
+      to: user.email, subject: 'Te invitaron a FitnessMode', text: `${text} Creá tu contraseña para entrar.`,
       link: { label: 'Activar mi cuenta', url: `${this.config.WEB_URL}/activar#${token}` },
     };
   }
@@ -122,7 +122,7 @@ export class AuthService {
       : await tx.user.create({ data: { email, status: 'INVITED' } });
     await tx.userRole.upsert({ where: { userId_role: { userId: user.id, role } }, create: { userId: user.id, role }, update: {} });
     const mail = ready
-      ? { to: email, subject: 'Tenés un acceso nuevo en FitnessZone', text: `${text} Entrá con tu cuenta de siempre.`, link: { label: 'Iniciar sesión', url: `${this.config.WEB_URL}/login` } }
+      ? { to: email, subject: 'Tenés un acceso nuevo en FitnessMode', text: `${text} Entrá con tu cuenta de siempre.`, link: { label: 'Iniciar sesión', url: `${this.config.WEB_URL}/login` } }
       : await this.inviteMail(tx, user, text);
     return { user, mail };
   }
@@ -277,7 +277,7 @@ export class AuthService {
       where: { id: auth.userId, totpConfirmedAt: null }, data: { totpSecret: encrypt(this.totpKey, secret) },
     });
     if (!count) throw fail(409, 'MFA_ALREADY_SET', 'Ya tenés configurado el doble factor.');
-    const url = `otpauth://totp/FitnessZone:${encodeURIComponent(auth.email)}?secret=${secret}&issuer=FitnessZone`;
+    const url = `otpauth://totp/FitnessMode:${encodeURIComponent(auth.email)}?secret=${secret}&issuer=FitnessMode`;
     return { secret, qr: await QRCode.toDataURL(url, { margin: 1, width: 220 }) };
   }
 

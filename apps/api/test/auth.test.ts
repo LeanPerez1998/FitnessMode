@@ -25,7 +25,7 @@ describe('registro', () => {
     await t.login(account.email);
   });
   it('una invitación descarta la contraseña que puso otro sin verificar el mail', async () => {
-    const admin = (await t.staff('leandro@fz.test', 'ADMIN')).c;
+    const admin = (await t.staff('leandro@fm.test', 'ADMIN')).c;
     const c = await t.company(admin, 1);
     await t.client().post('/api/auth/register').send({ ...account, password: 'clave-del-intruso' }).expect(204);
     const verify = t.tokenFor(account.email);
@@ -51,10 +51,10 @@ describe('sesiones', () => {
   it('renueva el token corto con la sesión, y cerrar en todos los dispositivos corta ambos', async () => {
     await t.user('a@mail.test', 'STUDENT');
     const login = await t.client().post('/api/auth/login').send({ email: 'a@mail.test', password: PASSWORD });
-    const session = (login.headers['set-cookie'] as unknown as string[]).find((x) => x.startsWith('fz_session'))!;
+    const session = (login.headers['set-cookie'] as unknown as string[]).find((x) => x.startsWith('fm_session'))!;
     expect(session).toMatch(/HttpOnly/);
     const renewed = await t.client().get('/api/auth/me').set('Cookie', session).expect(200);
-    expect(String(renewed.headers['set-cookie'])).toContain('fz_access');
+    expect(String(renewed.headers['set-cookie'])).toContain('fm_access');
     await (await t.login('a@mail.test')).post('/api/auth/logout-all').expect(204);
     await t.client().get('/api/auth/me').set('Cookie', session).expect(401);
     await t.client().get('/api/auth/me').set('Cookie', renewed.headers['set-cookie']!).expect(401);
@@ -79,25 +79,25 @@ describe('doble factor y permisos', () => {
     expect(matchTotp('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', '287082', 200_000)).toBeNull();
   });
   it('sin el segundo factor no se entra al portal; el código no se puede repetir', async () => {
-    const { secret } = await t.staff('leandro@fz.test', 'ADMIN');
-    const c = await t.login('leandro@fz.test');
+    const { secret } = await t.staff('leandro@fm.test', 'ADMIN');
+    const c = await t.login('leandro@fm.test');
     expect((await c.get('/api/admin/companies').expect(403)).body.code).toBe('MFA_REQUIRED');
     await c.post('/api/auth/mfa/setup').expect(409); // no se puede reemplazar sabiendo solo la contraseña
-    const used = (await t.db.user.findFirstOrThrow({ where: { email: 'leandro@fz.test' } })).totpLastStep;
+    const used = (await t.db.user.findFirstOrThrow({ where: { email: 'leandro@fm.test' } })).totpLastStep;
     await c.post('/api/auth/mfa/verify').send({ code: totpCode(secret, used) }).expect(400);
     await c.post('/api/auth/mfa/verify').send({ code: totpCode(secret, used + 1) }).expect(204);
     await c.get('/api/admin/companies').expect(200);
   });
   it('corta la sesión después de 5 códigos errados', async () => {
-    const { secret } = await t.staff('leandro@fz.test', 'ADMIN');
-    const c = await t.login('leandro@fz.test');
+    const { secret } = await t.staff('leandro@fm.test', 'ADMIN');
+    const c = await t.login('leandro@fm.test');
     const wrong = totpCode(secret, 1);
     for (let i = 0; i < 5; i++) await c.post('/api/auth/mfa/verify').send({ code: wrong }).expect(400);
     await c.post('/api/auth/mfa/verify').send({ code: totpCode(secret, totpStep() + 1) }).expect(401);
     await c.get('/api/auth/me').expect(401);
   });
   it('cada rol llega solo hasta donde le corresponde', async () => {
-    const support = (await t.staff('soporte@fz.test', 'SUPPORT')).c;
+    const support = (await t.staff('soporte@fm.test', 'SUPPORT')).c;
     await support.get('/api/admin/companies').expect(200);
     await support.post('/api/admin/companies').send({}).expect(403);
     await support.get('/api/admin/audit').expect(403);
@@ -112,7 +112,7 @@ describe('doble factor y permisos', () => {
 
 describe('base de datos', () => {
   it('el log de auditoría no se puede editar ni borrar', async () => {
-    await t.staff('leandro@fz.test', 'ADMIN');
+    await t.staff('leandro@fm.test', 'ADMIN');
     await expect(t.db.auditLog.deleteMany()).rejects.toThrow();
     await expect(t.db.auditLog.updateMany({ data: { reason: 'x' } })).rejects.toThrow();
     expect(await t.db.auditLog.count()).toBeGreaterThan(0);

@@ -1,8 +1,8 @@
-# FitnessZone — Handoff para Claude Code
+# FitnessMode — Handoff para Claude Code
 
 Fecha: 16/12/2026 · Responsable de requerimientos: Jorge · Administrador del app: Leandro
 
-Este documento reúne todo lo definido hasta ahora sobre FitnessZone para que puedas empezar a construir sin el historial de conversaciones. Es autosuficiente: las secciones 1 a 8 son el resumen operativo y los anexos A y B traen los requerimientos completos.
+Este documento reúne todo lo definido hasta ahora sobre FitnessMode para que puedas empezar a construir sin el historial de conversaciones. Es autosuficiente: las secciones 1 a 8 son el resumen operativo y los anexos A y B traen los requerimientos completos.
 
 ## 1. Estado actual
 
@@ -13,7 +13,7 @@ Este documento reúne todo lo definido hasta ahora sobre FitnessZone para que pu
 
 ## 2. Qué es el producto
 
-FitnessZone es una app de clases de fitness online, en vivo y grabadas, con varios profesores, compra de paquetes y un panel de administración central. Idioma de v1: español. Mercado base: Uruguay (UYU y USD).
+FitnessMode es una app de clases de fitness online, en vivo y grabadas, con varios profesores, compra de paquetes y un panel de administración central. Idioma de v1: español. Mercado base: Uruguay (UYU y USD).
 
 **Objetivo:** que un alumno pueda registrarse, comprar un paquete, reservar una clase y entrenar desde el celular o la web en menos de 3 minutos.
 
@@ -321,7 +321,7 @@ El modelo comercial combina paquetes de créditos y suscripciones, todo configur
 
 **Plan Empresarial: cuenta y contrato**
 
-- RF-62 El admin de FitnessZone crea la cuenta de empresa: razón social, RUT, contacto de facturación, país, moneda y condiciones de pago.
+- RF-62 El admin de FitnessMode crea la cuenta de empresa: razón social, RUT, contacto de facturación, país, moneda y condiciones de pago.
 - RF-63 Contrato por empresa: plan incluido (ej.: ilimitado en vivo + on-demand), cantidad de licencias, precio por licencia, vigencia y renovación automática.
 - RF-64 Tramos de precio por volumen configurables (ej.: 5–19, 20–49, 50+ licencias) y descuento por pago anual.
 - RF-65 Ampliar licencias en cualquier momento con cobro prorrateado; reducir solo al renovar.
@@ -383,7 +383,7 @@ Un único panel web desde el que el equipo opera todo el negocio, sin depender d
 
 ### Portal de administración (Leandro)
 
-Leandro opera todo FitnessZone desde un portal web propio: habilita usuarios, gestiona contactos, arma servicios y paquetes, controla pagos, agenda clases y llamadas, sube videos y envía notificaciones. Es la implementación concreta del panel centralizado. Acceso: web en escritorio (1280 px o más), usable en tablet y teléfono para tareas rápidas; login con email + 2FA.
+Leandro opera todo FitnessMode desde un portal web propio: habilita usuarios, gestiona contactos, arma servicios y paquetes, controla pagos, agenda clases y llamadas, sube videos y envía notificaciones. Es la implementación concreta del panel centralizado. Acceso: web en escritorio (1280 px o más), usable en tablet y teléfono para tareas rápidas; login con email + 2FA.
 
 **Navegación lateral:** Inicio · Usuarios · Contactos · Servicios · Paquetes · Agenda · Clases · Videos · Pagos · Notificaciones · Empresas · Configuración. (En los mockups, Servicios y Paquetes comparten pantalla, y Clases está dentro de Agenda.)
 

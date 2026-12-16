@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { AuditDto } from '@fz/domain';
+import type { AuditDto } from '@fm/domain';
 import { Db, type Tx } from './db.js';
 import { Prisma } from './generated/client.js';
 

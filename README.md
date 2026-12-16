@@ -1,4 +1,4 @@
-# FitnessZone
+# FitnessMode
 
 Clases de fitness online. PWA en Next.js, API en NestJS y PostgreSQL.
 Requerimientos en [HANDOFF.md](HANDOFF.md), plan en [PLAN.md](PLAN.md).
@@ -36,11 +36,11 @@ Los usuarios de prueba están en `.env` (`SEED_*`): Leandro, que configura el do
 pnpm test                                   # reglas + API contra un PostgreSQL real
 pnpm typecheck
 pnpm build
-pnpm -F @fz/api admin invite-admin <mail>   # primer administrador
-pnpm -F @fz/api admin reset-2fa <mail>      # si perdió el teléfono
+pnpm -F @fm/api admin invite-admin <mail>   # primer administrador
+pnpm -F @fm/api admin reset-2fa <mail>      # si perdió el teléfono
 ```
 
-`admin` usa lo compilado en `dist/`: corré `pnpm build` antes. En PowerShell, poné `@fz/api` entre comillas.
+`admin` usa lo compilado en `dist/`: corré `pnpm build` antes. En PowerShell, poné `@fm/api` entre comillas.
 
 ## Reglas de licencias configurables
 

@@ -1,5 +1,5 @@
 'use client';
-import type { Me } from '@fz/domain';
+import type { Me } from '@fm/domain';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';

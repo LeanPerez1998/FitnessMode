@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   decideRemoval, localDate, parseEmailsCsv, periodAt, pickLicense, summarize,
   type CompanyDto, type CompanyUsersDto, type ImportResultDto, type LicenseSummary, type SummaryDto,
-} from '@fz/domain';
+} from '@fm/domain';
 import { audit } from './audit.js';
 import { AuthService } from './auth.service.js';
 import { CONFIG, type Config } from './config.js';
@@ -113,7 +113,7 @@ export class CompaniesService {
     };
   }
 
-  // --- Administración (FitnessZone) ---
+  // --- Administración (FitnessMode) ---
 
   async create(input: NewCompany, actorId: string): Promise<CompanyDto> {
     const { licenses, adminEmail, planName, pricePerLicense, startsOn, endsOn, autoRenew, ...company } = input;
@@ -136,7 +136,7 @@ export class CompaniesService {
   }
 
   private async linkAdmin(tx: Tx, companyId: string, companyName: string, email: string, actorId: string): Promise<Mail> {
-    const { user, mail } = await this.auth.inviteUser(tx, email, 'COMPANY_ADMIN', `Vas a administrar los usuarios de ${companyName} en FitnessZone.`);
+    const { user, mail } = await this.auth.inviteUser(tx, email, 'COMPANY_ADMIN', `Vas a administrar los usuarios de ${companyName} en FitnessMode.`);
     const current = await tx.companyAdmin.findUnique({ where: { userId: user.id } });
     if (current && current.companyId !== companyId) throw fail(409, 'ADMIN_ELSEWHERE', 'Ese mail ya administra otra empresa.');
     if (!current) {
@@ -200,7 +200,7 @@ export class CompaniesService {
           ? 'No tenés licencias libres: las que quedan están retenidas hasta el mes siguiente. Para sumar gente ahora, contratá más.'
           : 'Usaste todas tus licencias. Para sumar más personas, contratá más.');
       }
-      const { user, mail } = await this.auth.inviteUser(tx, email, 'STUDENT', `${c.name} te habilitó para entrenar en FitnessZone.`);
+      const { user, mail } = await this.auth.inviteUser(tx, email, 'STUDENT', `${c.name} te habilitó para entrenar en FitnessMode.`);
       const a = await tx.assignment.create({ data: { companyId, licenseId: license.id, userId: user.id, createdAt: now } });
       await tx.license.update({ where: { id: license.id }, data: { firstUsedAt: license.firstUsedAt ?? now, heldUntil: null } });
       await audit(tx, { actorId, action: 'member.added', entity: 'Assignment', entityId: a.id, after: { email, companyId } });
@@ -270,7 +270,7 @@ export class CompaniesService {
     if (!a) throw fail(404, 'NOT_FOUND', 'Esa persona ya no está en tu empresa.');
     if (a.user.status !== 'INVITED') throw fail(409, 'ALREADY_ACTIVE', 'Esa persona ya activó su cuenta.');
     await this.auth.limit(`invite:${a.user.email}`, 5, 60 * 60_000);
-    const mail = await this.db.$transaction((tx) => this.auth.inviteMail(tx, a.user, `${a.company.name} te habilitó para entrenar en FitnessZone.`));
+    const mail = await this.db.$transaction((tx) => this.auth.inviteMail(tx, a.user, `${a.company.name} te habilitó para entrenar en FitnessMode.`));
     return { emailSent: await this.mailer.send(mail) };
   }
 }

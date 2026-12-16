@@ -1,5 +1,5 @@
 'use client';
-import type { CompanyDto } from '@fz/domain';
+import type { CompanyDto } from '@fm/domain';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';

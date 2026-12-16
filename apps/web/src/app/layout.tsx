@@ -6,10 +6,10 @@ import { RegisterServiceWorker } from '@/components/pwa';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'FitnessZone',
+  title: 'FitnessMode',
   description: 'Clases de fitness online, en vivo y grabadas.',
   icons: { icon: '/icons/192', apple: '/icons/180' },
-  appleWebApp: { capable: true, title: 'FitnessZone' },
+  appleWebApp: { capable: true, title: 'FitnessMode' },
 };
 export const viewport: Viewport = {
   viewportFit: 'cover',

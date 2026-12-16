@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Res } from '@nestjs/common';
-import { isEmail, normalizeEmail, type Me } from '@fz/domain';
+import { isEmail, normalizeEmail, type Me } from '@fm/domain';
 import type { Response } from 'express';
 import { z } from 'zod';
 import { AllowPendingMfa, Cookies, CurrentAuth, Public } from './auth.guard.js';

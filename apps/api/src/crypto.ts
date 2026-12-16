@@ -27,7 +27,7 @@ export const newToken = () => randomBytes(32).toString('base64url');
 export const hashToken = (token: string) => createHash('sha256').update(token).digest('base64url');
 
 export const deriveKey = (secret: string, use: string) =>
-  Buffer.from(hkdfSync('sha256', secret, '', `fitnesszone:${use}`, 32));
+  Buffer.from(hkdfSync('sha256', secret, '', `fitnessmode:${use}`, 32));
 
 export function encrypt(key: Buffer, plain: string): string {
   const iv = randomBytes(12);

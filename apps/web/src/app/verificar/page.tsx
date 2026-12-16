@@ -13,7 +13,7 @@ export default function Verify() {
     await api('/auth/verify-email', { token });
     setDone(true);
   });
-  if (done) return <AuthCard title="Mail confirmado" intro="Ya podés entrar a FitnessZone." footer={<Link href="/login">Iniciar sesión</Link>} />;
+  if (done) return <AuthCard title="Mail confirmado" intro="Ya podés entrar a FitnessMode." footer={<Link href="/login">Iniciar sesión</Link>} />;
   return (
     <AuthCard title="Confirmá tu mail" footer={<Link href="/login">Ir a iniciar sesión</Link>}>
       <form className="stack" onSubmit={form.onSubmit}>

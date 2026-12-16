@@ -1,4 +1,4 @@
-import { PERIOD_STRATEGIES } from '@fz/domain';
+import { PERIOD_STRATEGIES } from '@fm/domain';
 import { z } from 'zod';
 
 const schema = z

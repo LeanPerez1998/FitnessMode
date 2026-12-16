@@ -1,4 +1,4 @@
-import type { CompanyUsersDto } from '@fz/domain';
+import type { CompanyUsersDto } from '@fm/domain';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { startApp, type TestApp } from './helpers.js';
 
@@ -11,7 +11,7 @@ afterAll(() => t.app.close());
 beforeEach(async () => {
   await t.reset();
   t.at('2026-12-16T12:00:00Z');
-  admin = (await t.staff('leandro@fz.test', 'ADMIN')).c;
+  admin = (await t.staff('leandro@fm.test', 'ADMIN')).c;
 });
 
 const view = async (c: Company): Promise<CompanyUsersDto> => (await c.c.get('/api/company/users').expect(200)).body;
@@ -114,7 +114,7 @@ describe('casos que el handoff no cubre', () => {
     expect(body.summary).toMatchObject({ contracted: 30, changesAllowed: 15 });
     await admin.post(`/api/admin/companies/${c.id}/licenses`).send({ total: 10, reason: 'x' }).expect(400);
     const log = (await admin.get('/api/admin/audit?q=licenses_expanded').expect(200)).body.items;
-    expect(log).toEqual([expect.objectContaining({ actor: 'leandro@fz.test', reason: 'Crecieron', before: { licenses: 20 }, after: { licenses: 30 } })]);
+    expect(log).toEqual([expect.objectContaining({ actor: 'leandro@fm.test', reason: 'Crecieron', before: { licenses: 20 }, after: { licenses: 30 } })]);
   });
 
   it('con el contrato vencido no hay altas ni acceso', async () => {
@@ -162,7 +162,7 @@ describe('configuración', () => {
   it('opcional: sacar a quien nunca entró no gasta un cambio', async () => {
     const alt = await startApp({ LICENSE_COUNT_NEVER_SIGNED_IN: false });
     alt.at('2026-12-16T12:00:00Z');
-    const c = await alt.company(admin2(await alt.staff('otro@fz.test', 'ADMIN')), 2);
+    const c = await alt.company(admin2(await alt.staff('otro@fm.test', 'ADMIN')), 2);
     await add(c, 'mal.escrito@x.test').expect(201);
     expect(await remove(c, 'mal.escrito@x.test')).toEqual({ licenseHeldUntil: null, blockedUntil: null });
     expect((await view(c)).summary.changesUsed).toBe(0);

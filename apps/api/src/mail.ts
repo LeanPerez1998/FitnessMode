@@ -16,7 +16,7 @@ function html(m: Mail): string {
   const button = m.link
     ? `<p><a href="${escape(m.link.url)}" style="display:inline-block;padding:12px 24px;border-radius:22px;background:#1F1F1F;color:#fff;text-decoration:none;font-weight:600">${escape(m.link.label)}</a></p><p style="font-size:13px;color:#5F6368">Si el botón no funciona, copiá este enlace:<br>${escape(m.link.url)}</p>`
     : '';
-  return `<div style="font-family:Inter,system-ui,sans-serif;font-size:16px;color:#1F1F1F;max-width:520px"><p>${escape(m.text)}</p>${button}<p style="color:#5F6368">FitnessZone</p></div>`;
+  return `<div style="font-family:Inter,system-ui,sans-serif;font-size:16px;color:#1F1F1F;max-width:520px"><p>${escape(m.text)}</p>${button}<p style="color:#5F6368">FitnessMode</p></div>`;
 }
 
 @Injectable()

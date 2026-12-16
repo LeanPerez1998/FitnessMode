@@ -1,5 +1,5 @@
 'use client';
-import type { CompanyUsersDto, ImportResultDto, MemberDto } from '@fz/domain';
+import type { CompanyUsersDto, ImportResultDto, MemberDto } from '@fm/domain';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Members, Summary } from '@/components/company';
 import { Shell } from '@/components/shell';

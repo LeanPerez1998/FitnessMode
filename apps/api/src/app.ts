@@ -47,7 +47,7 @@ export function configureApp(app: INestApplication): void {
   (app as NestExpressApplication).useBodyParser('json', { limit: '600kb' });
   const config = app.get<Config>(CONFIG);
   if (config.NODE_ENV === 'development') {
-    const doc = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('FitnessZone API').setVersion('0.1').build());
+    const doc = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('FitnessMode API').setVersion('0.1').build());
     SwaggerModule.setup('api/docs', app, doc);
   }
 }

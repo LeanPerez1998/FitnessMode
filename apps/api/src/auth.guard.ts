@@ -2,7 +2,7 @@ import {
   createParamDecorator, Inject, Injectable, SetMetadata, type CanActivate, type ExecutionContext,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { LEVELS, type Level, type Module, type Role } from '@fz/domain';
+import { LEVELS, type Level, type Module, type Role } from '@fm/domain';
 import type { CookieOptions, Request, Response } from 'express';
 import { ACCESS_TTL, AuthService, SESSION_TTL, type Auth } from './auth.service.js';
 import { CONFIG, type Config } from './config.js';
@@ -23,14 +23,14 @@ export class Cookies {
     this.base = { httpOnly: true, sameSite: 'lax', path: '/', secure: config.WEB_URL.startsWith('https:') };
   }
   access(res: Response, jwt: string) {
-    res.cookie('fz_access', jwt, { ...this.base, maxAge: ACCESS_TTL });
+    res.cookie('fm_access', jwt, { ...this.base, maxAge: ACCESS_TTL });
   }
   refresh(res: Response, token: string) {
-    res.cookie('fz_session', token, { ...this.base, maxAge: SESSION_TTL });
+    res.cookie('fm_session', token, { ...this.base, maxAge: SESSION_TTL });
   }
   clear(res: Response) {
-    res.clearCookie('fz_access', this.base);
-    res.clearCookie('fz_session', this.base);
+    res.clearCookie('fm_access', this.base);
+    res.clearCookie('fm_session', this.base);
   }
 }
 
@@ -50,7 +50,7 @@ export class AuthGuard implements CanActivate {
     const res = ctx.switchToHttp().getResponse<Response>();
     const bearer = req.headers.authorization?.replace(/^Bearer /, '');
     const jar = req.cookies as Record<string, string | undefined>;
-    const result = await this.auth.authenticate(bearer ?? jar.fz_access, jar.fz_session);
+    const result = await this.auth.authenticate(bearer ?? jar.fm_access, jar.fm_session);
     if (!result) throw fail(401, 'UNAUTHENTICATED', 'Iniciá sesión para continuar.');
     if (result.renewed) this.cookies.access(res, await this.auth.signAccess(result.auth.sessionId));
     req.auth = result.auth;

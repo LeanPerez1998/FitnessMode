@@ -7,7 +7,7 @@ import { join } from 'node:path';
 /** PostgreSQL de verdad: las pruebas dependen de sus bloqueos e índices. */
 export default async function setup() {
   const pg = new EmbeddedPostgres({
-    databaseDir: mkdtempSync(join(tmpdir(), 'fz-pg-')), user: 'postgres', password: 'postgres', port: 54330, persistent: false,
+    databaseDir: mkdtempSync(join(tmpdir(), 'fm-pg-')), user: 'postgres', password: 'postgres', port: 54330, persistent: false,
     initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog: () => {}, onError: () => {},
   });
   await pg.initialise();

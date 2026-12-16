@@ -48,14 +48,14 @@ const run = (command) => {
   if (spawnSync(command, { cwd: root, stdio: 'inherit', shell: true }).status !== 0) throw new Error(`Falló: ${command}`);
 };
 try {
-  run('pnpm -F @fz/api build');
-  run('pnpm -F @fz/api migrate');
-  run('pnpm -F @fz/api admin seed');
+  run('pnpm -F @fm/api build');
+  run('pnpm -F @fm/api migrate');
+  run('pnpm -F @fm/api admin seed');
 } catch (e) {
   console.error(e.message);
   await stop(1);
 }
-for (const [command, port] of [['pnpm -F @fz/api dev', '4000'], ['pnpm -F @fz/web dev', '3000']]) {
+for (const [command, port] of [['pnpm -F @fm/api dev', '4000'], ['pnpm -F @fm/web dev', '3000']]) {
   const child = spawn(command, { cwd: root, stdio: 'inherit', shell: true, env: { ...process.env, PORT: port } });
   child.on('exit', (code) => stop(code ?? 1));
   children.push(child);
