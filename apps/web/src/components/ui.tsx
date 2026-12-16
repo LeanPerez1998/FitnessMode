@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type FormEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { ApiError } from '@/lib/api';
+import { LogoMark } from './logo-mark';
 
 const PATHS = {
   company: 'M4 20V6l8-3v17M12 9h8v11M7 9h2M7 13h2M15 13h2M15 17h2',
@@ -13,7 +14,7 @@ export const Icon = ({ name }: { name: keyof typeof PATHS }) => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={PATHS[name]} /></svg>
 );
 
-export const Logo = () => <span className="logo"><i aria-hidden="true" />FitnessMode</span>;
+export const Logo = () => <span className="logo"><i><LogoMark size={28} /></i>FitnessMode</span>;
 
 export function Button({ kind = 'primary', busy, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'danger' | 'text'; busy?: boolean }) {
   return <button type="button" {...rest} className={`btn ${kind}`} disabled={busy || rest.disabled} aria-busy={busy}>{busy ? 'Un momento…' : children}</button>;

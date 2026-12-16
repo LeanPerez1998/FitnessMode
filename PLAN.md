@@ -36,6 +36,8 @@ Video, pagos, email y push van detrás de interfaces propias, con una versión s
 
 **Límites de la PWA:** en iPhone los avisos push solo llegan si la persona la agregó a la pantalla de inicio, y la cámara y el audio de la clase en vivo hay que probarlos en iPhone real al empezar la entrega 4.
 
+**Marca:** naranja `#F7931E` sobre negro, tomado del logo de Jorge. Reemplaza al degradé azul y violeta provisorio del handoff.
+
 ## 3. Cobro al pasar a app móvil: lo que cambia
 
 No afecta a la PWA, que cobra por web.
@@ -181,7 +183,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | Compra in-app | App móvil | La PWA cobra por web |
 | Mercado y pasarela | Entrega 5 | Uruguay primero |
 | P-05 a P-07, Modo Personalizado | Entrega 5 | Sin propuesta: es una definición de producto |
-| Marca | Lanzamiento público | Seguir con los tokens y el ícono provisorios |
+| Archivo vectorial del logo (SVG, AI o PDF) | Lanzamiento público | El isotipo se redibujó a partir de una imagen; conviene reemplazarlo por el original |
 | Textos legales (términos y privacidad) | Cualquier usuario real | Los tiene que dar Jorge o un abogado; hoy se pide aceptarlos, pero el texto no existe |
 
 ## 8. Riesgos
