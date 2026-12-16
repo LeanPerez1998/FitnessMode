@@ -69,7 +69,7 @@ Efectos sobre los requerimientos:
 | 1 | Licencias Empresarial | M | **Construida** |
 | 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | 0 |
 | 3 | Agenda, profesores y reservas | L | 2 |
-| 4A | **Clases en vivo con cámara y grupos (estilo Zoom)** | XL | La sala, nada. Conectarla a reservas, la 3 |
+| 4A | **Clases en vivo grupales con cámara** | XL | La sala, nada. Conectarla a reservas, la 3 |
 | 4B | PWA del alumno (**piloto**) | L | 3 y 4A |
 | 5 | Pagos online y Modo Personalizado | L | 2, y elegir pasarela |
 | 6 | Videos on-demand | L | 4A y 4B |
@@ -113,23 +113,26 @@ Efectos sobre los requerimientos:
 
 **Lista cuando:** 50 reservas simultáneas sobre una clase de 20 cupos dejan 20 reservas, 30 en espera y los créditos correctos.
 
-### Entrega 4A. Clases en vivo con cámara y grupos (estilo Zoom)
+### Entrega 4A. Clases en vivo grupales con cámara
 
-Pedido de Jorge del 16/12/2026. Amplía RF-20: el mockup solo muestra al profesor y la propia cámara del alumno.
+Pedido de Jorge del 16/12/2026. **Regla: los alumnos ven al profesor, pero no se ven entre sí. El profesor ve a todos.**
 
-- **Sala grupal:** el profesor en grande y los alumnos en una cuadrícula de cámaras, con vista de galería. Cada alumno elige si prende la suya.
+- **Vista del alumno:** el profesor en grande, con prioridad de calidad y fluidez para poder seguir sus movimientos, y su propia cámara en chico, como en el mockup. Cada alumno elige si prende la suya.
+- **Vista del profesor:** cuadrícula con las cámaras de los alumnos, por páginas si son muchos.
+- **Privacidad:** el video de un alumno no se envía a los demás; no alcanza con ocultarlo en la pantalla. Se verifica con una prueba automática.
+- **Efecto espejo, propuesta:** el alumno puede invertir la imagen del profesor para seguir izquierda y derecha.
 - **Antes de entrar:** probar cámara y micrófono, y elegir dispositivo.
-- **Controles del profesor:** silenciar a uno o a todos, dar la palabra, destacar a un alumno, sacar a alguien y terminar la clase.
+- **Controles del profesor:** silenciar a uno o a todos, dar la palabra, sacar a alguien y terminar la clase.
 - **Música y pantalla:** compartir audio sin que el filtro de ruido lo corte (RF-32).
-- **Grupos:** dividir la clase en salas más chicas; el profesor pasa de una a otra y trae a todos de vuelta. **Propuesta**, falta confirmar que "grupos" incluya esto.
+- **Grupos:** clases de varias personas a la vez. No incluye dividir la clase en salas chicas, porque los alumnos no se ven entre sí. Falta confirmarlo.
 - **Sesión 1:1:** la misma sala, con un profesor y un alumno.
 - **Además:** chat, reacciones, mano levantada, temporizador por bloque, reconexión y asistencia automática (RF-20, RF-22).
 - **Acceso:** solo entra quien tiene reserva, con un permiso de corta duración que emite la API. Si la empresa da de baja a alguien, también sale de la sala.
-- **Clases grandes:** la galería muestra pocas cámaras por página para cuidar datos y batería. El límite sale de la prueba técnica.
+- **Clases grandes:** cada alumno recibe un solo video, el del profesor, lo que cuida datos y batería. La carga mayor queda del lado del profesor; el límite de cámaras por página sale de la prueba técnica.
 
 **Orden:** primero un prototipo local de la sala, sin reservas, con varias personas simuladas. Después, la prueba de 100 alumnos con latencia menor a 1 segundo y el costo por clase. Esa prueba necesita un servidor en internet, así que espera a que Jorge autorice publicar.
 
-**Lista cuando:** un profesor da una clase con cámaras y música a alumnos en iPhone, Android y web, la divide en grupos y la vuelve a juntar.
+**Lista cuando:** un profesor da una clase con música a alumnos en iPhone, Android y web, ve las cámaras de todos, y ningún alumno recibe el video de otro.
 
 ### Entrega 4B. PWA del alumno (piloto)
 
@@ -197,8 +200,8 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | P-03, reducir licencias con más usuarios activos | Renovaciones | No renovar con menos hasta que la empresa dé de baja el excedente |
 | P-04, historial del usuario sacado | Nada | Lo conserva y puede pasar a Individual |
 | Créditos o cantidades | Entrega 2 | Saldos por servicio |
-| Cámara del alumno visible | Entrega 4A | Visible para toda la clase (estilo Zoom), apagada hasta que el alumno la prenda |
-| Qué significa "grupos" | Entrega 4A | Clase grupal, más división en salas chicas |
+| Cámara del alumno visible | Resuelta (16/12/2026) | Solo la ve el profesor; los alumnos no se ven entre sí |
+| Dividir la clase en salas chicas | Entrega 4A | No incluirlo |
 | Compra in-app | App móvil | La PWA cobra por web |
 | Mercado y pasarela | Entrega 5 | Uruguay primero |
 | P-05 a P-07, Modo Personalizado | Entrega 5 | Sin propuesta: es una definición de producto |
