@@ -333,7 +333,7 @@ export class AuthService {
     return {
       id: auth.userId, email: auth.email, name: auth.name, roles: auth.roles, companyAdminOf: auth.company, permissions, mfa: auth.mfa,
       access: { active: byCompany || !!own, companyName: assignment?.company.name ?? null, planName: byCompany ? contract.planName : own?.name ?? null },
-      plans,
+      plans, timeZone: this.config.TIME_ZONE,
     };
   }
 

@@ -172,6 +172,7 @@ function Detail({ id, onClose, onChange }: { id: string; onClose: () => void; on
             {!customer && (c.isCompany
               ? can('COMPANIES', 'EDIT') && <Link className="btn secondary" href={`/admin/empresas?contacto=${c.id}`}>Crear la cuenta de empresa</Link>
               : can('USERS', 'EDIT') && <Button busy={busy} onClick={convert}>Convertir en usuario</Button>)}
+            {can('AGENDA', 'EDIT') && <Link className="btn secondary" href={`/admin/agenda?contacto=${c.id}`}>Agendar llamada</Link>}
             <Button kind="secondary" onClick={() => setMode('edit')}>Editar</Button>
           </div>
         )}

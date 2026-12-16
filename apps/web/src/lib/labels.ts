@@ -1,4 +1,4 @@
-import type { ContactSource, ContactStage, Level, Module, NoteDto, PaymentMethod, PlanDto, Role, ServiceKind, UserFilter, UserStatus, Visibility } from '@fm/domain';
+import type { BookingStatus, ContactSource, ContactStage, Difficulty, EventKind, EventStatus, Level, Module, NoteDto, PaymentMethod, PlanDto, Role, ServiceKind, UserFilter, UserStatus, Visibility } from '@fm/domain';
 
 export type Tone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
 
@@ -26,6 +26,15 @@ export const STAGE: Record<ContactStage, string> = { NEW: 'Nuevo', CONTACTED: 'C
 export const NOTE_KIND: Record<NoteDto['kind'], string> = { NOTE: 'Nota', CALL: 'Llamada', MESSAGE: 'Mensaje' };
 export const ROLE: Record<Role, string> = { ADMIN: 'Administrador', SUPPORT: 'Soporte', STUDENT: 'Alumno', COMPANY_ADMIN: 'Administrador de empresa', TEACHER: 'Profesor' };
 export const MODULE: Record<Module, string> = {
-  USERS: 'Usuarios', CONTACTS: 'Contactos', CATALOG: 'Servicios y paquetes', PAYMENTS: 'Pagos', COMPANIES: 'Empresas', SETTINGS: 'Configuración', AUDIT: 'Auditoría',
+  USERS: 'Usuarios', AGENDA: 'Agenda y profesores', CONTACTS: 'Contactos', CATALOG: 'Servicios y paquetes', PAYMENTS: 'Pagos', COMPANIES: 'Empresas', SETTINGS: 'Configuración', AUDIT: 'Auditoría',
 };
 export const LEVEL: Record<Level, string> = { NONE: 'Sin acceso', VIEW: 'Ver', EDIT: 'Ver y editar', APPROVE: 'Todo' };
+export const EVENT_KIND: Record<EventKind, string> = { CLASS: 'Clase', ONE_ON_ONE: 'Sesión 1:1', CALL: 'Llamada' };
+export const EVENT_STATUS: Record<EventStatus, { label: string; tone: Tone }> = {
+  REQUESTED: { label: 'Por confirmar', tone: 'warning' }, SCHEDULED: { label: 'Programada', tone: 'success' }, CANCELED: { label: 'Cancelada', tone: 'error' },
+};
+export const DIFFICULTY: Record<Difficulty, string> = { ALL: 'Todos los niveles', BEGINNER: 'Inicial', INTERMEDIATE: 'Intermedio', ADVANCED: 'Avanzado' };
+export const BOOKING: Record<BookingStatus, { label: string; tone: Tone }> = {
+  BOOKED: { label: 'Anotado', tone: 'success' }, WAITING: { label: 'En espera', tone: 'warning' }, CANCELED: { label: 'Cancelada', tone: 'neutral' },
+};
+export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];

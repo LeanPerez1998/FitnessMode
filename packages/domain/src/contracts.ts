@@ -2,7 +2,7 @@
 export const ROLES = ['STUDENT', 'COMPANY_ADMIN', 'TEACHER', 'ADMIN', 'SUPPORT'] as const;
 export type Role = (typeof ROLES)[number];
 
-export const MODULES = ['USERS', 'CONTACTS', 'CATALOG', 'PAYMENTS', 'COMPANIES', 'SETTINGS', 'AUDIT'] as const;
+export const MODULES = ['USERS', 'AGENDA', 'CONTACTS', 'CATALOG', 'PAYMENTS', 'COMPANIES', 'SETTINGS', 'AUDIT'] as const;
 export type Module = (typeof MODULES)[number];
 
 /** De menor a mayor: cada nivel incluye a los anteriores (RF-121). */
@@ -20,6 +20,8 @@ export interface Me {
   mfa: 'ok' | 'verify' | 'setup';
   access: { active: boolean; companyName: string | null; planName: string | null };
   plans: PlanDto[];
+  /** La hora del negocio: en ella se cargan y se muestran las agendas del equipo. */
+  timeZone: string;
 }
 
 export interface SummaryDto {
@@ -41,6 +43,8 @@ export interface CompanyDto {
   billingEmail: string;
   paymentTerms: string | null;
   planName: string;
+  /** Qué puede reservar cada persona, por mes. quantity null: sin límite. Vacío: falta elegir el paquete. */
+  planItems: { name: string; quantity: number | null }[];
   pricePerLicense: string | null;
   startsOn: string;
   endsOn: string | null;
@@ -188,6 +192,7 @@ export interface UserDetailDto extends UserRowDto {
   plans: PlanDto[];
   notes: NoteDto[];
   credits: { at: string; service: string; delta: number; reason: string }[];
+  bookings: UserBookingDto[];
 }
 
 export interface BulkResultDto {
@@ -259,4 +264,134 @@ export interface DashboardDto {
   users: { active: number; individual: number; company: number; expiringSoon: number; pending: number } | null;
   contacts: { fresh: number; due: { id: string; name: string; nextAction: string | null; nextActionOn: string }[] } | null;
   companies: { expiring: { id: string; name: string; endsOn: string }[] } | null;
+  agenda: { today: EventDto[]; toReview: EventDto[] } | null;
+}
+
+// --- Agenda ---
+
+export const EVENT_KINDS = ['CLASS', 'ONE_ON_ONE', 'CALL'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+export const EVENT_STATUSES = ['REQUESTED', 'SCHEDULED', 'CANCELED'] as const;
+export type EventStatus = (typeof EVENT_STATUSES)[number];
+export const DIFFICULTIES = ['ALL', 'BEGINNER', 'INTERMEDIATE', 'ADVANCED'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+export type BookingStatus = 'BOOKED' | 'WAITING' | 'CANCELED';
+/** En una serie: solo esta, o esta y las que siguen. */
+export type Scope = 'ONE' | 'FOLLOWING';
+
+interface Person { id: string; name: string }
+
+export interface EventDto {
+  id: string;
+  kind: EventKind;
+  status: EventStatus;
+  title: string;
+  description: string | null;
+  discipline: string | null;
+  difficulty: Difficulty;
+  equipment: string | null;
+  service: Person | null;
+  host: Person;
+  startsAt: string;
+  endsAt: string;
+  capacity: number;
+  booked: number;
+  waiting: number;
+  seriesId: string | null;
+  company: Person | null;
+  contact: Person | null;
+  /** Con quién es la sesión o la llamada. */
+  participant: Person | null;
+  /** El profesor pidió reemplazo. offers: quienes se ofrecieron a darla. */
+  replacement: { reason: string; offers: Person[] } | null;
+  outcome: 'DONE' | 'NO_SHOW' | null;
+  canceledReason: string | null;
+}
+
+export interface EventBookingDto {
+  id: string;
+  user: Person;
+  /** Solo lo ve el equipo; el profesor ve el nombre. */
+  email: string | null;
+  status: BookingStatus;
+  attended: boolean | null;
+  refunded: boolean;
+  createdAt: string;
+}
+export interface EventDetailDto extends EventDto { bookings: EventBookingDto[] }
+
+export interface TeacherDto {
+  id: string;
+  email: string;
+  name: string | null;
+  pending: boolean;
+  active: boolean;
+  bio: string | null;
+  disciplines: string[];
+  services: ServiceDto[];
+  availability: { weekday: number; from: string; to: string }[];
+  timeOff: { id: string; startsOn: string; endsOn: string; note: string | null }[];
+  upcoming: number;
+}
+/** Quien puede dar una clase o atender una llamada. */
+export interface HostDto { id: string; name: string; teacher: boolean; serviceIds: string[]; disciplines: string[] }
+export interface AgendaOptionsDto { hosts: HostDto[]; services: ServiceDto[]; companies: Person[] }
+
+export interface SettingsDto {
+  cancelHours: number;
+  autoConfirmRequests: boolean;
+}
+
+/** Una clase como la ve el alumno. */
+export interface AgendaItemDto {
+  id: string;
+  title: string;
+  description: string | null;
+  discipline: string | null;
+  difficulty: Difficulty;
+  equipment: string | null;
+  serviceName: string;
+  teacher: { name: string; bio: string | null };
+  startsAt: string;
+  endsAt: string;
+  capacity: number;
+  free: number;
+  waiting: number;
+  forCompany: boolean;
+  mine: 'BOOKED' | 'WAITING' | null;
+  /** left: lo que le queda de ese servicio. null es sin límite. */
+  cover: { reason: 'OK' | 'NO_CREDITS' | 'NO_PLAN'; left: number | null };
+  freeUntil: string;
+}
+
+export interface MyBookingDto {
+  id: string;
+  eventId: string;
+  kind: EventKind;
+  title: string;
+  teacher: string;
+  startsAt: string;
+  endsAt: string;
+  status: 'BOOKED' | 'WAITING' | 'REQUESTED';
+  /** Lugar en la lista de espera. */
+  position: number | null;
+  /** Si cancela ahora, recupera el crédito. */
+  refundable: boolean;
+  usesCredit: boolean;
+}
+
+export interface UserBookingDto {
+  id: string;
+  title: string;
+  startsAt: string;
+  status: BookingStatus;
+  attended: boolean | null;
+}
+
+export interface SessionOptionDto {
+  serviceId: string;
+  name: string;
+  description: string | null;
+  minutes: number;
+  teachers: { id: string; name: string; bio: string | null }[];
 }

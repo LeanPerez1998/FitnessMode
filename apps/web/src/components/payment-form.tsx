@@ -70,7 +70,7 @@ export function CurrentPlan({ detail, pack }: { detail?: UserDetailDto; pack?: P
   );
 }
 
-function PersonPicker({ onPick, error }: { onPick: (p: Person) => void; error?: string }) {
+export function PersonPicker({ onPick, error }: { onPick: (p: Person) => void; error?: string }) {
   const [text, setText] = useState('');
   const [q, setQ] = useState('');
   useEffect(() => {

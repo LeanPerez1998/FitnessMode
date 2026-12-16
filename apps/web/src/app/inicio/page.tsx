@@ -1,20 +1,43 @@
 'use client';
-import { Shell } from '@/components/shell';
+import { addDays, type AgendaItemDto, type MyBookingDto } from '@fm/domain';
+import Link from 'next/link';
+import { useState } from 'react';
+import { ClassModal, ClassRow, StudentShell } from '@/components/student';
 import { Notice, Pill } from '@/components/ui';
-import { shortDate, useMe } from '@/lib/api';
+import { query, shortDate, useApi, useMe } from '@/lib/api';
+import { dayOf, whenLabel } from '@/lib/time';
 
 export default function Home() {
-  return <Shell allow={() => true}><Access /></Shell>;
+  return <StudentShell><Student /></StudentShell>;
 }
 
-/** Provisorio: muestra el acceso de la persona hasta que exista la app del alumno. */
-function Access() {
-  const { data: me } = useMe();
+function Student() {
+  const { data: me, mutate: refreshMe } = useMe();
+  const student = me?.roles.includes('STUDENT');
+  const today = dayOf(new Date());
+  const at = (d: string) => new Date(`${d}T00:00:00`).toISOString();
+  const classes = useApi<AgendaItemDto[]>(student ? `/agenda?${query({ from: at(today), to: at(addDays(today, 1)) })}` : null);
+  const mine = useApi<MyBookingDto[]>(student ? '/agenda/mine' : null);
+  const [open, setOpen] = useState<string>();
   if (!me) return null;
   const { active, companyName, planName } = me.access;
+  const next = mine.data?.find((b) => b.status === 'BOOKED');
+  const item = classes.data?.find((c) => c.id === open);
   return (
     <div className="stack">
       <h1>Hola{me.name ? `, ${me.name}` : ''}</h1>
+      {next && (
+        <Link className="card" href="/agenda" style={{ gap: 6 }}>
+          <span className="muted">Tu próxima clase</span><h2>{next.title}</h2><span className="date">{whenLabel(next.startsAt, next.endsAt)}, con {next.teacher}</span>
+        </Link>
+      )}
+      {!active && <Notice tone="info">No tenés un plan activo. Tu cuenta y tu historial siguen guardados.</Notice>}
+      {classes.data && (
+        <section className="card">
+          <div className="row between"><h2>En vivo hoy</h2><Link href="/agenda">Ver la agenda</Link></div>
+          {classes.data.length ? <ul className="list">{classes.data.map((c) => <li key={c.id}><ClassRow item={c} onClick={() => setOpen(c.id)} /></li>)}</ul> : <p className="empty">No hay más clases hoy.</p>}
+        </section>
+      )}
       {active && companyName && <div className="card"><span className="muted">Tu plan</span><h2>{planName}</h2><p>Te lo da {companyName}.</p></div>}
       {me.plans.toSorted((a, b) => a.startsOn.localeCompare(b.startsOn)).map((p) => (
         <section key={p.id} className="card stack">
@@ -22,9 +45,7 @@ function Access() {
           <ul className="list">{p.items.map((i) => <li key={i.id}><span className="grow">{i.name}</span><strong>{i.balance === null ? 'Sin límite' : `Disponibles: ${i.balance}`}</strong></li>)}</ul>
         </section>
       ))}
-      {active
-        ? <p className="muted">Las clases van a aparecer acá.</p>
-        : <Notice tone="info">No tenés un plan activo. Tu cuenta y tu historial siguen guardados.</Notice>}
+      {item && <ClassModal key={item.id} item={item} booking={mine.data?.find((b) => b.eventId === item.id)} onClose={() => setOpen(undefined)} onChange={() => Promise.all([classes.mutate(), mine.mutate(), refreshMe()])} />}
     </div>
   );
 }

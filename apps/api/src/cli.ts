@@ -8,9 +8,11 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { addDays, type ContactSource } from '@fm/domain';
 import { randomUUID } from 'node:crypto';
+import { AgendaService } from './agenda.service.js';
 import { AppModule } from './app.js';
 import { audit } from './audit.js';
 import { AuthService } from './auth.service.js';
+import { BookingsService } from './bookings.service.js';
 import { CatalogService } from './catalog.service.js';
 import { CompaniesService } from './companies.service.js';
 import { CONFIG, type Config } from './config.js';
@@ -18,6 +20,7 @@ import { ContactsService } from './contacts.service.js';
 import { hashPassword } from './crypto.js';
 import { Db } from './db.js';
 import { PlansService } from './plans.service.js';
+import { TeachersService } from './teachers.service.js';
 
 const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
 const db = app.get(Db);
@@ -28,6 +31,7 @@ async function seed() {
   if (app.get<Config>(CONFIG).NODE_ENV !== 'development') throw new Error('El seed es solo para desarrollo.');
   await seedBase();
   await seedPortal();
+  await seedAgenda();
 }
 
 async function seedBase() {
@@ -91,6 +95,48 @@ async function seedPortal() {
   await contact('Gonzalo Ríos', 'WHATSAPP', 'Sesiones 1:1', 'CONTACTED', 'Llamar', 1);
   await contact('Clínica Sur', 'EVENT', 'Pausa activa', 'TRIAL', 'Cerrar propuesta', 3, true);
   console.log('Catálogo, alumnos y contactos de ejemplo cargados.');
+}
+
+/** Profesores, cuatro semanas de clases y algunas reservas. */
+async function seedAgenda() {
+  const { SEED_ADMIN_EMAIL, SEED_PASSWORD } = process.env;
+  const admin = await db.user.findUnique({ where: { email: SEED_ADMIN_EMAIL } });
+  const [live, personal, evaluation] = await Promise.all(['Clase grupal en vivo', 'Sesión personal 1:1', 'Evaluación física inicial'].map((name) => db.service.findFirst({ where: { name } })));
+  if (!admin || !SEED_PASSWORD || !live || !personal || !evaluation || await db.teacher.count()) return;
+  const [teachers, agenda, bookings, plans] = [app.get(TeachersService), app.get(AgendaService), app.get(BookingsService), app.get(PlansService)];
+  const ready = { passwordHash: await hashPassword(SEED_PASSWORD), status: 'ENABLED' as const, emailVerifiedAt: new Date(), acceptedTermsAt: new Date() };
+  const teacher = async (name: string, email: string, disciplines: string[], bio: string, serviceIds: string[]) => {
+    const { id } = await teachers.invite({ name, email, disciplines, bio, serviceIds, active: true }, admin.id);
+    await db.user.update({ where: { id }, data: ready });
+    await teachers.setAvailability(id, [1, 2, 3, 4, 5].flatMap((weekday) => [{ weekday, from: '07:00', to: '12:00' }, { weekday, from: '17:00', to: '21:00' }]));
+    return id;
+  };
+  const carolina = await teacher('Carolina Méndez', 'carolina@profes.test', ['Funcional', 'HIIT'], 'Entreno funcional hace diez años. Clases intensas, con opciones para todos los niveles.', [live.id, personal.id, evaluation.id]);
+  const martin = await teacher('Martín Sosa', 'martin@profes.test', ['Yoga', 'Movilidad', 'Funcional'], 'Yoga y movilidad para empezar o terminar el día sin apuro.', [live.id]);
+
+  const staff = { userId: admin.id, teacher: false };
+  const tomorrow = addDays(plans.today(), 1);
+  const base = { serviceId: live.id, companyId: null, userId: null, contactId: null, description: null, onConflict: 'SKIP' as const, weekdays: [], until: null };
+  const weekly = async (hostId: string, title: string, discipline: string, weekdays: number[], time: string, capacity: number, equipment: string | null, difficulty: 'ALL' | 'INTERMEDIATE' = 'ALL') =>
+    (await agenda.create({ ...base, kind: 'CLASS', hostId, title, discipline, difficulty, equipment, weekdays, day: tomorrow, until: addDays(tomorrow, 27), time, minutes: 45, capacity }, staff)).id;
+  const functional = await weekly(carolina, 'Funcional full body', 'Funcional', [1, 3, 5], '19:00', 20, 'Colchoneta y dos botellas de agua');
+  const hiit = await weekly(carolina, 'HIIT 30', 'HIIT', [2, 4], '08:00', 2, 'Toalla', 'INTERMEDIATE');
+  const yoga = await weekly(martin, 'Yoga para arrancar', 'Yoga', [1, 2, 3, 4, 5], '07:30', 15, 'Colchoneta');
+  await agenda.create({ ...base, kind: 'CLASS', hostId: martin, title: 'Movilidad', discipline: 'Movilidad', difficulty: 'ALL', equipment: null, day: addDays(tomorrow, 2), time: '18:00', minutes: 30, capacity: 15, onConflict: 'FORCE' }, { userId: martin, teacher: true });
+
+  for (const [email, ids] of Object.entries({ 'ana@mail.test': [functional, yoga], 'pablo@mail.test': [functional, hiit], 'lucia@mail.test': [hiit] })) {
+    const user = await db.user.findUnique({ where: { email } });
+    if (user) for (const id of ids) await bookings.book(user.id, id, user.id);
+  }
+  const ana = await db.user.findUnique({ where: { email: 'ana@mail.test' } });
+  const slot = ana && (await agenda.slots(ana.id, evaluation.id, carolina))[0];
+  if (slot) await agenda.requestSession(ana.id, { serviceId: evaluation.id, teacherId: carolina, startsAt: slot });
+  const contact = await db.contact.findFirst({ where: { name: 'Gonzalo Ríos' } });
+  if (contact) await agenda.create({ ...base, kind: 'CALL', serviceId: null, contactId: contact.id, hostId: admin.id, title: 'Llamada de presentación', discipline: null, difficulty: 'ALL', equipment: null, day: tomorrow, time: '10:00', minutes: 15, capacity: null }, staff);
+
+  const [company, unlimited] = [await db.contract.findFirst({ where: { items: { none: {} } } }), await db.package.findFirst({ where: { name: 'Ilimitado mensual' } })];
+  if (company && unlimited) await app.get(CompaniesService).setPlan(company.companyId, unlimited.id, 'Datos de ejemplo', admin.id);
+  console.log('Profesores, clases y reservas de ejemplo cargados.');
 }
 
 async function inviteAdmin() {

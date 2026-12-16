@@ -3,6 +3,7 @@ import {
   addDays, localDate, nextStart, planState, toCsv, type Currency, type PaymentDto, type PaymentMethod, type PaymentsPageDto, type PlanDto,
 } from '@fm/domain';
 import { audit } from './audit.js';
+import { BookingsService } from './bookings.service.js';
 import { CONFIG, type Config } from './config.js';
 import { asDate, contractWhere, dateOnly } from './contract.js';
 import { Clock, Db, isUniqueViolation, type Tx } from './db.js';
@@ -41,7 +42,7 @@ const PAGE = 50;
 /** Planes, créditos y pagos. Todo cambio bloquea antes a la persona, para que no se pisen dos a la vez. */
 @Injectable()
 export class PlansService {
-  constructor(private readonly db: Db, private readonly clock: Clock, @Inject(CONFIG) private readonly config: Config) {}
+  constructor(private readonly db: Db, private readonly clock: Clock, private readonly bookings: BookingsService, @Inject(CONFIG) private readonly config: Config) {}
 
   today = () => localDate(this.clock.now(), this.config.TIME_ZONE);
 
@@ -114,6 +115,7 @@ export class PlansService {
 
   async courtesy(userId: string, input: { packageId: string; endsOn: string; reason: string; replace: boolean }, actorId: string): Promise<void> {
     await this.db.$transaction((tx) => this.grant(tx, { ...input, userId, source: 'COURTESY', actorId }));
+    if (input.replace) await this.bookings.recheck(userId);
   }
 
   private async end(tx: Tx, plan: { id: string; userId: string; name: string }, actorId: string, reason: string): Promise<void> {
@@ -136,6 +138,7 @@ export class PlansService {
       if (dateOnly(plan.endsOn) < this.today()) throw fail(409, 'PLAN_ENDED', 'Ese plan ya venció.');
       await this.end(tx, plan, actorId, reason);
     });
+    await this.bookings.recheck(userId);
   }
 
   async extend(userId: string, planId: string, endsOn: string, reason: string, actorId: string): Promise<void> {
@@ -196,13 +199,14 @@ export class PlansService {
       if (isUniqueViolation(e)) throw this.duplicate();
       throw e;
     });
+    if (input.replace) await this.bookings.recheck(input.userId);
   }
 
   private duplicate = () => fail(409, 'DUPLICATE', 'Ese pago ya quedó registrado.');
 
   /** Para corregir un error de carga. No devuelve dinero: el reembolso llega con la pasarela. */
   async voidPayment(id: string, reason: string, actorId: string): Promise<void> {
-    await this.db.$transaction(async (tx) => {
+    const userId = await this.db.$transaction(async (tx) => {
       const p = await tx.payment.findUnique({ where: { id } });
       if (!p) throw fail(404, 'NOT_FOUND', 'No encontramos ese pago.');
       const user = await this.lock(tx, p.userId);
@@ -214,7 +218,9 @@ export class PlansService {
         actorId, action: 'payment.voided', entity: 'Payment', entityId: id, reason,
         after: { email: user.email, planName: plan.name, amount: p.amount.toFixed(2), currency: p.currency },
       });
+      return p.userId;
     });
+    await this.bookings.recheck(userId);
   }
 
   async paymentsCsv(f: PaymentFilter, actorId: string): Promise<string> {

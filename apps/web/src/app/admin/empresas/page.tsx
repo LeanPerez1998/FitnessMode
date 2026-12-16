@@ -1,9 +1,9 @@
 'use client';
-import type { CompanyDto, ContactDto } from '@fm/domain';
+import type { CompanyDto, ContactDto, PackageDto } from '@fm/domain';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Button, Check, Field, Modal, Notice, Pill, useSubmit } from '@/components/ui';
+import { Button, Check, Field, Modal, Notice, Pill, Select, useSubmit } from '@/components/ui';
 import { api, useApi, useCan } from '@/lib/api';
 
 export default function Companies() {
@@ -42,11 +42,12 @@ const COUNTRIES = { UY: 'Uruguay', AR: 'Argentina', BR: 'Brasil', CL: 'Chile', P
 
 function NewCompany({ contact, onClose }: { contact?: ContactDto; onClose: () => void }) {
   const router = useRouter();
+  const { data: packages } = useApi<PackageDto[]>('/admin/catalog/packages');
   const form = useSubmit(async (d) => {
     const text = (k: string) => String(d.get(k) ?? '').trim() || undefined;
     const c = await api<CompanyDto>('/admin/companies', {
       name: text('name'), taxId: text('taxId'), country: text('country'), currency: text('currency'), billingEmail: text('billingEmail'),
-      paymentTerms: text('paymentTerms'), planName: text('planName'), pricePerLicense: text('pricePerLicense')?.replace(',', '.'),
+      paymentTerms: text('paymentTerms'), planName: packages?.find((p) => p.id === text('packageId'))?.name, packageId: text('packageId') ?? '', pricePerLicense: text('pricePerLicense')?.replace(',', '.'),
       licenses: text('licenses') ? Number(text('licenses')) : undefined, startsOn: text('startsOn'), endsOn: text('endsOn'),
       autoRenew: d.has('autoRenew'), adminEmail: text('adminEmail'), contactId: contact?.id,
     });
@@ -65,7 +66,7 @@ function NewCompany({ contact, onClose }: { contact?: ContactDto; onClose: () =>
         </div>
         <h3>Contrato</h3>
         <div className="grid2">
-          <Field label="Plan incluido" name="planName" error={f.planName} />
+          <Select label="Paquete incluido" name="packageId" hint="Lo que cada persona puede reservar por mes" error={f.packageId} options={[['', 'Elegí un paquete'], ...(packages ?? []).filter((p) => p.active).map((p) => [p.id, p.name])]} />
           <Field label="Licencias" name="licenses" type="number" min={1} inputMode="numeric" error={f.licenses} />
           <Field label="Precio por licencia (opcional)" name="pricePerLicense" inputMode="decimal" error={f.pricePerLicense} />
           <div className="field"><label htmlFor="currency">Moneda</label><select id="currency" name="currency"><option>UYU</option><option>USD</option></select></div>

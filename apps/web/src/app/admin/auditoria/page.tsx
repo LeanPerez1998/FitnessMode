@@ -3,7 +3,7 @@ import type { AuditDto } from '@fm/domain';
 import { useState } from 'react';
 import { Button, Field, Notice } from '@/components/ui';
 import { dateTime, shortDate, useApi } from '@/lib/api';
-import { KIND, LEVEL, METHOD, MODULE, ROLE, SOURCE, STAGE, USER_STATUS, VISIBILITY } from '@/lib/labels';
+import { EVENT_KIND, KIND, LEVEL, METHOD, MODULE, ROLE, SOURCE, STAGE, USER_STATUS, VISIBILITY } from '@/lib/labels';
 
 const ACTIONS: Record<string, string> = {
   'company.created': 'Creó una empresa', 'company.licenses_expanded': 'Amplió licencias', 'company.admin_added': 'Agregó un administrador de empresa',
@@ -15,6 +15,9 @@ const ACTIONS: Record<string, string> = {
   'plan.canceled': 'Canceló un plan', 'credits.adjusted': 'Ajustó créditos', 'payment.registered': 'Registró un pago', 'payment.voided': 'Anuló un pago',
   'payments.exported': 'Exportó pagos', 'service.created': 'Creó un servicio', 'service.updated': 'Editó un servicio', 'package.created': 'Creó un paquete',
   'package.updated': 'Editó un paquete', 'package.price_changed': 'Cambió un precio', 'package.reordered': 'Cambió el orden de los paquetes',
+  'company.plan_changed': 'Cambió el paquete de una empresa', 'event.created': 'Agendó', 'event.requested': 'Propuso una clase', 'event.updated': 'Cambió una clase', 'event.canceled': 'Canceló', 'event.approved': 'Confirmó',
+  'event.replacement_asked': 'Pidió un reemplazo', 'event.message_sent': 'Escribió a los inscriptos', 'event.result': 'Cargó el resultado', 'booking.created': 'Anotó a alguien en una clase', 'booking.removed': 'Sacó a alguien de una clase',
+  'teacher.created': 'Sumó un profesor', 'teacher.updated': 'Editó un profesor', 'settings.updated': 'Cambió los ajustes',
   'contact.created': 'Agregó un contacto', 'contact.updated': 'Editó un contacto', 'contact.moved': 'Movió un contacto de etapa', 'contact.converted': 'Convirtió un contacto en cliente',
 };
 const FACTS: Record<string, string> = {
@@ -23,14 +26,15 @@ const FACTS: Record<string, string> = {
   pricePerLicense: 'precio por licencia', currency: 'moneda', autoRenew: 'renovación automática', billingEmail: 'facturación', paymentTerms: 'condiciones de pago', country: 'país',
   phone: 'teléfono', status: 'estado', source: 'tipo', credits: 'créditos', service: 'servicio', amount: 'monto', method: 'método', paidOn: 'fecha del pago', reference: 'referencia',
   kind: 'tipo', durationMin: 'minutos', capacity: 'cupo', active: 'activo', includes: 'incluye', validityDays: 'días de vigencia', visibility: 'visibilidad', base: 'es plan base',
-  validFrom: 'rige desde', UYU: 'UYU', USD: 'USD', contactSource: 'origen', stage: 'etapa', interest: 'interés', nextAction: 'próxima acción', rows: 'filas', ...MODULE,
+  startsAt: 'horario', eventKind: 'tipo', dates: 'fechas', until: 'hasta', host: 'a cargo de', outcome: 'resultado', message: 'mensaje', recipients: 'destinatarios', disciplines: 'disciplinas',
+  cancelHours: 'horas para cancelar sin costo', autoConfirmRequests: 'confirmación automática', validFrom: 'rige desde', UYU: 'UYU', USD: 'USD', contactSource: 'origen', stage: 'etapa', interest: 'interés', nextAction: 'próxima acción', rows: 'filas', ...MODULE,
 };
 /** Cómo se lee cada código según el dato en el que aparece. */
 const CODES: Record<string, Record<string, string>> = {
-  role: ROLE, status: USER_STATUS, source: { PAYMENT: 'pago', COURTESY: 'cortesía' }, method: METHOD, kind: KIND, contactSource: SOURCE, stage: STAGE,
+  role: ROLE, status: USER_STATUS, source: { PAYMENT: 'pago', COURTESY: 'cortesía' }, method: METHOD, kind: KIND, eventKind: EVENT_KIND, outcome: { DONE: 'se hizo', NO_SHOW: 'no se presentó' }, contactSource: SOURCE, stage: STAGE,
   visibility: Object.fromEntries(Object.entries(VISIBILITY).map(([k, v]) => [k, v.label])), ...Object.fromEntries(Object.keys(MODULE).map((m) => [m, LEVEL])),
 };
-const ENTITIES = { '': 'Todo', Company: 'Empresas', Assignment: 'Licencias', User: 'Usuarios', Payment: 'Pagos', Package: 'Paquetes', Service: 'Servicios', Contact: 'Contactos', Role: 'Permisos' };
+const ENTITIES = { '': 'Todo', Company: 'Empresas', Assignment: 'Licencias', User: 'Usuarios', Payment: 'Pagos', Package: 'Paquetes', Service: 'Servicios', Contact: 'Contactos', Event: 'Agenda', Setting: 'Ajustes', Role: 'Permisos' };
 
 const value = (k: string, v: unknown) => CODES[k]?.[String(v)] ?? (v === true ? 'sí' : v === false ? 'no' : typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? dateTime(v)
   : typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? shortDate(v) : String(v));

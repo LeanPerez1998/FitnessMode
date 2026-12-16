@@ -37,6 +37,7 @@ export function homeFor(me: Me): string {
   if (me.mfa !== 'ok') return '/login';
   if (me.roles.includes('ADMIN') || me.roles.includes('SUPPORT')) return '/admin/inicio';
   if (me.companyAdminOf) return '/empresa';
+  if (me.roles.includes('TEACHER')) return '/profesor';
   return '/inicio';
 }
 

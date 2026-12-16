@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { addDays, type DashboardDto, type Module } from '@fm/domain';
+import { AgendaService } from './agenda.service.js';
 import { AuthService, type Auth } from './auth.service.js';
 import { asDate, dateOnly } from './contract.js';
 import { Db } from './db.js';
@@ -9,7 +10,7 @@ import { companyCovered, expiringWhere, situationWhere, student } from './users.
 
 @Injectable()
 export class DashboardService {
-  constructor(private readonly db: Db, private readonly auth: AuthService, private readonly plans: PlansService) {}
+  constructor(private readonly db: Db, private readonly auth: AuthService, private readonly plans: PlansService, private readonly agenda: AgendaService) {}
 
   async get(auth: Auth, range: 'today' | 'week' | 'month'): Promise<DashboardDto> {
     const permissions = await this.auth.permissions(auth.roles);
@@ -17,11 +18,12 @@ export class DashboardService {
     const today = this.plans.today();
     const weekday = (asDate(today).getUTCDay() + 6) % 7; // La semana empieza el lunes.
     const from = range === 'today' ? today : range === 'week' ? addDays(today, -weekday) : `${today.slice(0, 7)}-01`;
-    const [income, users, contacts, companies] = await Promise.all([
+    const [income, users, contacts, companies, agenda] = await Promise.all([
       can('PAYMENTS') ? this.income(from) : null, can('USERS') ? this.users(today) : null,
       can('CONTACTS') ? this.contacts(today) : null, can('COMPANIES') ? this.companies(today) : null,
+      can('AGENDA') ? this.agenda.dashboard({ userId: auth.userId, teacher: false }) : null,
     ]);
-    return { income, users, contacts, companies };
+    return { income, users, contacts, companies, agenda };
   }
 
   private async income(from: string) {

@@ -3,11 +3,14 @@ import { APP_GUARD } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
+import { AgendaController, SettingsController, StudentAgendaController, TeacherController, TeachersController } from './agenda.controller.js';
+import { AgendaService } from './agenda.service.js';
 import { AuditService } from './audit.js';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard, Cookies, Public } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
 import { AdminController, CompanyController } from './companies.controller.js';
+import { BookingsService } from './bookings.service.js';
 import { CatalogService } from './catalog.service.js';
 import { CompaniesService } from './companies.service.js';
 import { CONFIG, loadConfig, type Config } from './config.js';
@@ -17,6 +20,7 @@ import { Clock, Db } from './db.js';
 import { Mailer } from './mail.js';
 import { PlansService } from './plans.service.js';
 import { CatalogController, ContactsController, DashboardController, PaymentsController, TeamController, UsersController } from './portal.controller.js';
+import { TeachersService } from './teachers.service.js';
 import { TeamService } from './team.service.js';
 import { UsersService } from './users.service.js';
 
@@ -39,11 +43,13 @@ class SystemController {
 }
 
 @Module({
-  controllers: [SystemController, AuthController, AdminController, CompanyController, DashboardController, UsersController, PaymentsController, CatalogController, ContactsController, TeamController],
+  controllers: [SystemController, AuthController, AdminController, CompanyController, DashboardController, UsersController, PaymentsController, CatalogController, ContactsController, TeamController,
+    AgendaController, TeachersController, SettingsController, TeacherController, StudentAgendaController],
   providers: [
     { provide: CONFIG, useFactory: () => loadConfig() },
     { provide: APP_GUARD, useClass: AuthGuard },
     Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService, PlansService, UsersService, CatalogService, ContactsService, TeamService, DashboardService,
+    BookingsService, AgendaService, TeachersService,
   ],
 })
 export class AppModule {}

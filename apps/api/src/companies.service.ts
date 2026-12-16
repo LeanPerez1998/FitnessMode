@@ -5,6 +5,7 @@ import {
 } from '@fm/domain';
 import { audit } from './audit.js';
 import { AuthService } from './auth.service.js';
+import { BookingsService } from './bookings.service.js';
 import { CONFIG, type Config } from './config.js';
 import { asDate, contractInForce, dateOnly } from './contract.js';
 import { Clock, Db, isUniqueViolation, type Tx } from './db.js';
@@ -13,7 +14,7 @@ import { fail, rejection } from './http.js';
 import { Mailer, type Mail } from './mail.js';
 
 const companyInclude = {
-  contract: true,
+  contract: { include: { items: { include: { service: { select: { name: true } } } } } },
   licenses: { include: { assignments: { where: { endedAt: null }, select: { id: true } } } },
   admins: { include: { user: { select: { email: true, status: true } } } },
 } satisfies Prisma.CompanyInclude;
@@ -27,6 +28,8 @@ export interface NewCompany {
   billingEmail: string;
   paymentTerms?: string;
   planName: string;
+  /** De qué paquete sale lo que cada persona puede reservar por mes. */
+  packageId?: string;
   pricePerLicense?: string;
   licenses: number;
   startsOn: string;
@@ -46,6 +49,7 @@ export class CompaniesService {
     private readonly clock: Clock,
     private readonly auth: AuthService,
     private readonly mailer: Mailer,
+    private readonly bookings: BookingsService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
@@ -73,7 +77,7 @@ export class CompaniesService {
     const k = c.contract!;
     return {
       id: c.id, name: c.name, taxId: c.taxId, country: c.country, currency: c.currency, billingEmail: c.billingEmail,
-      paymentTerms: c.paymentTerms, planName: k.planName, pricePerLicense: k.pricePerLicense?.toFixed(2) ?? null,
+      paymentTerms: c.paymentTerms, planName: k.planName, planItems: k.items.map((i) => ({ name: i.service.name, quantity: i.quantity })), pricePerLicense: k.pricePerLicense?.toFixed(2) ?? null,
       startsOn: dateOnly(k.startsOn), endsOn: k.endsOn && dateOnly(k.endsOn), autoRenew: k.autoRenew, contractInForce: this.inForce(c),
       admins: c.admins.map((a) => ({ email: a.user.email, pending: a.user.status === 'INVITED' })),
       summary: this.summaryDto((await this.state(this.db, c)).summary),
@@ -117,12 +121,13 @@ export class CompaniesService {
   // --- Administración (FitnessMode) ---
 
   async create(input: NewCompany, actorId: string): Promise<CompanyDto> {
-    const { contactId, licenses, adminEmail, planName, pricePerLicense, startsOn, endsOn, autoRenew, ...company } = input;
+    const { contactId, licenses, adminEmail, packageId, planName, pricePerLicense, startsOn, endsOn, autoRenew, ...company } = input;
     const { id, mail } = await this.db.$transaction(async (tx) => {
+      const items = packageId ? (await this.packageItems(tx, packageId)).items : [];
       const { id } = await tx.company.create({
         data: {
           ...company,
-          contract: { create: { planName, pricePerLicense, autoRenew, startsOn: asDate(startsOn), endsOn: endsOn ? asDate(endsOn) : null } },
+          contract: { create: { planName, pricePerLicense, autoRenew, startsOn: asDate(startsOn), endsOn: endsOn ? asDate(endsOn) : null, items: { create: items } } },
           licenses: { createMany: { data: Array.from({ length: licenses }, () => ({})) } },
         },
       });
@@ -138,6 +143,26 @@ export class CompaniesService {
       throw e;
     });
     await this.mailer.send(mail);
+    return this.get(id);
+  }
+
+  private async packageItems(tx: Tx, packageId: string) {
+    const p = await tx.package.findUnique({ where: { id: packageId }, include: { items: true } });
+    if (!p?.active) throw fail(400, 'INVALID', 'Elegí un paquete', { fields: { packageId: 'Elegí un paquete activo' } });
+    return { name: p.name, items: p.items.map(({ serviceId, quantity }) => ({ serviceId, quantity })) };
+  }
+
+  /** Copia lo que incluye el paquete. Si algo deja de estar incluido, las reservas futuras que lo usaban se cancelan. */
+  async setPlan(id: string, packageId: string, reason: string, actorId: string): Promise<CompanyDto> {
+    const members = await this.db.$transaction(async (tx) => {
+      const c = await this.lock(tx, id);
+      const { name, items } = await this.packageItems(tx, packageId);
+      await tx.contractItem.deleteMany({ where: { companyId: id } });
+      await tx.contract.update({ where: { companyId: id }, data: { planName: name, items: { create: items } } });
+      await audit(tx, { actorId, action: 'company.plan_changed', entity: 'Company', entityId: id, before: { planName: c.contract!.planName }, after: { name: c.name, planName: name }, reason });
+      return tx.assignment.findMany({ where: { companyId: id, endedAt: null }, select: { userId: true } });
+    });
+    for (const m of members) await this.bookings.recheck(m.userId);
     return this.get(id);
   }
 
@@ -262,8 +287,9 @@ export class CompaniesService {
         actorId, action: 'member.removed', entity: 'Assignment', entityId: a.id, before: { email: a.user.email, companyId },
         after: { countsAsChange: d.countsAsChange, licenseHeldUntil: d.heldUntil?.toISOString() ?? null, blockedUntil: d.blockedUntil?.toISOString() ?? null },
       });
-      return d;
+      return { ...d, userId: a.userId };
     });
+    await this.bookings.recheck(decision.userId);
     return { licenseHeldUntil: decision.heldUntil?.toISOString() ?? null, blockedUntil: decision.blockedUntil?.toISOString() ?? null };
   }
 

@@ -1,8 +1,9 @@
 'use client';
-import type { DashboardDto } from '@fm/domain';
+import type { DashboardDto, EventDto } from '@fm/domain';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Chips, Notice, Pill } from '@/components/ui';
+import { EventRow } from '@/components/agenda';
 import { money, shortDate, today, useApi, useCan, useMe } from '@/lib/api';
 import type { Tone } from '@/lib/labels';
 
@@ -14,13 +15,15 @@ export default function Dashboard() {
   const { data, error } = useApi<DashboardDto>(`/admin/dashboard?range=${range}`);
   const can = useCan();
   const todo: [string, string, number, Tone][] = [];
+  const review: EventDto[] = [];
   if (data?.users) {
     todo.push(['Planes que vencen en los próximos 7 días', '/admin/usuarios?vence=1', data.users.expiringSoon, 'warning']);
     todo.push(['Invitaciones y cuentas sin activar', '/admin/usuarios?estado=PENDING', data.users.pending, 'info']);
   }
   if (data?.contacts) todo.push(['Contactos nuevos sin responder', '/admin/contactos', data.contacts.fresh, 'success']);
+  for (const e of data?.agenda?.toReview ?? []) review.push(e);
   const pending = todo.filter(([, , n]) => n > 0);
-  const empty = data && !pending.length && !data.contacts?.due.length && !data.companies?.expiring.length;
+  const empty = data && !pending.length && !review.length && !data.contacts?.due.length && !data.companies?.expiring.length;
   return (
     <div className="stack">
       <div className="row between">
@@ -45,10 +48,22 @@ export default function Dashboard() {
               </section>
             )}
           </div>
+          {data.agenda && (
+            <section className="card">
+              <div className="row between"><h2>Hoy</h2><Link href="/admin/agenda">Ver la agenda</Link></div>
+              {!data.agenda.today.length && <p className="empty">No hay clases ni llamadas hoy.</p>}
+              <ul className="list">{data.agenda.today.map((e) => <li key={e.id}><EventRow event={e} zone={me?.timeZone} href={`/admin/agenda?id=${e.id}`} /></li>)}</ul>
+            </section>
+          )}
           <section className="card">
             <h2>Requiere atención</h2>
             {empty && <p className="empty">Nada pendiente.</p>}
             <ul className="list">
+              {review.map((e) => (
+                <li key={e.id}><Link className="row between row-link" style={{ flex: 1, minHeight: 32, flexWrap: 'nowrap' }} href={`/admin/agenda?id=${e.id}`}>
+                  <strong style={{ fontWeight: 500 }}>{e.replacement ? 'Busca reemplazo' : 'Confirmar'}: {e.title} · {e.participant?.name ?? e.host.name}</strong><Pill tone={e.replacement ? 'error' : 'warning'}>{shortDate(e.startsAt)}</Pill>
+                </Link></li>
+              ))}
               {pending.map(([label, href, n, tone]) => <li key={label}><Link className="row between row-link" style={{ flex: 1, minHeight: 32, flexWrap: 'nowrap' }} href={href}><strong style={{ fontWeight: 500 }}>{label}</strong><Pill tone={tone}>{n}</Pill></Link></li>)}
               {data.contacts?.due.map((c) => (
                 <li key={c.id}><Link className="row between row-link" style={{ flex: 1, minHeight: 32, flexWrap: 'nowrap' }} href={`/admin/contactos?id=${c.id}`}>

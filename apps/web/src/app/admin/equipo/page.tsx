@@ -8,7 +8,7 @@ import { LEVEL, MODULE, ROLE } from '@/lib/labels';
 type Member = TeamDto['members'][number];
 const ROLES = { SUPPORT: ROLE.SUPPORT, ADMIN: ROLE.ADMIN };
 // Configuración todavía no tiene pantalla: mostrar su permiso confundiría.
-const SHOWN = MODULES.filter((m) => m !== 'SETTINGS');
+const SHOWN = MODULES;
 const HINTS: Partial<Record<Module, string>> = {
   USERS: 'Cortesías, créditos y cancelar planes piden Todo', PAYMENTS: 'Anular un pago pide Todo',
 };

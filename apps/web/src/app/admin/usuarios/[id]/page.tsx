@@ -7,13 +7,13 @@ import { Notes } from '@/components/notes';
 import { CurrentPlan, PaymentForm } from '@/components/payment-form';
 import { Button, Chips, Field, Icon, Modal, Notice, Pill, ReasonModal, Select, useSubmit } from '@/components/ui';
 import { api, dateTime, money, shortDate, today, useApi, useCan, value } from '@/lib/api';
-import { METHOD, PLAN_STATE, SITUATION, USER_STATUS } from '@/lib/labels';
+import { BOOKING, METHOD, PLAN_STATE, SITUATION, USER_STATUS } from '@/lib/labels';
 
 type Open = 'pay' | 'courtesy' | 'edit' | 'ENABLE' | 'SUSPEND' | 'DISABLE' | { credits: PlanDto['items'][number] } | { extend: PlanDto } | { cancel: PlanDto };
 const STATUS = {
   ENABLE: { title: 'Habilitar la cuenta', confirm: 'Habilitar', intro: 'Va a poder volver a entrar. Si nunca activó su cuenta, le mandamos una invitación nueva.' },
-  SUSPEND: { title: 'Suspender la cuenta', confirm: 'Suspender', intro: 'Se le corta el acceso ahora mismo. Conserva su plan y su historial.' },
-  DISABLE: { title: 'Dar de baja', confirm: 'Dar de baja', intro: 'Se le corta el acceso y se anulan sus invitaciones. La podés volver a habilitar.' },
+  SUSPEND: { title: 'Suspender la cuenta', confirm: 'Suspender', intro: 'Se le corta el acceso ahora mismo y se cancelan sus reservas. Conserva su plan y su historial.' },
+  DISABLE: { title: 'Dar de baja', confirm: 'Dar de baja', intro: 'Se le corta el acceso, se cancelan sus reservas y se anulan sus invitaciones. La podés volver a habilitar.' },
 };
 
 export default function User({ params }: { params: Promise<{ id: string }> }) {
@@ -22,7 +22,7 @@ export default function User({ params }: { params: Promise<{ id: string }> }) {
   const { data: u, error, mutate } = useApi<UserDetailDto>(`/admin/users/${id}`);
   const payments = useApi<PaymentsPageDto>(can('PAYMENTS', 'VIEW') ? `/admin/payments?userId=${id}` : null);
   const invited = useSearchParams().get('invitado');
-  const [tab, setTab] = useState<'plan' | 'payments' | 'notes'>('plan');
+  const [tab, setTab] = useState<'plan' | 'bookings' | 'payments' | 'notes'>('plan');
   const [open, setOpen] = useState<Open>();
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | undefined>(invited === null ? undefined
     : invited === '1' ? { ok: true, text: 'Le mandamos la invitación.' } : { ok: false, text: 'La cuenta quedó creada, pero el mail no salió. Reenviá la invitación.' });
@@ -72,7 +72,7 @@ export default function User({ params }: { params: Promise<{ id: string }> }) {
         )}
       </section>
       <Chips label="Sección" value={tab} onChange={setTab} options={[
-        { value: 'plan', label: 'Plan y créditos' }, ...(can('PAYMENTS', 'VIEW') ? [{ value: 'payments' as const, label: 'Pagos', count: payments.data?.total }] : []), { value: 'notes', label: 'Notas', count: u.notes.length },
+        { value: 'plan', label: 'Plan y créditos' }, { value: 'bookings', label: 'Clases', count: u.bookings.length }, ...(can('PAYMENTS', 'VIEW') ? [{ value: 'payments' as const, label: 'Pagos', count: payments.data?.total }] : []), { value: 'notes', label: 'Notas', count: u.notes.length },
       ]} />
 
       {tab === 'plan' && (
@@ -112,6 +112,15 @@ export default function User({ params }: { params: Promise<{ id: string }> }) {
           )}
         </>
       )}
+      {tab === 'bookings' && (
+        <section className="card">
+          {!u.bookings.length && <p className="empty">Todavía no reservó ninguna clase.</p>}
+          <ul className="list">{u.bookings.map((b) => (
+            <li key={b.id}><span className="grow">{b.title}<small>{dateTime(b.startsAt)}</small></span>
+              {b.attended !== null && b.status === 'BOOKED' ? <Pill tone={b.attended ? 'success' : 'error'}>{b.attended ? 'Asistió' : 'Faltó'}</Pill> : <Pill tone={BOOKING[b.status].tone}>{BOOKING[b.status].label}</Pill>}</li>
+          ))}</ul>
+        </section>
+      )}
       {tab === 'payments' && (
         <section className="card">
           {payments.data?.items.length === 0 && <p className="empty">Todavía no tiene pagos.</p>}
@@ -139,7 +148,7 @@ export default function User({ params }: { params: Promise<{ id: string }> }) {
         </ReasonModal>
       )}
       {typeof open === 'object' && 'cancel' in open && (
-        <ReasonModal title={`Cancelar ${open.cancel.name}`} intro="Pierde el acceso y los créditos de este plan. No se puede deshacer y no devuelve dinero." confirm="Cancelar plan" danger onClose={close}
+        <ReasonModal title={`Cancelar ${open.cancel.name}`} intro="Pierde el acceso y los créditos de este plan, y se cancelan las clases que reservó con él. No se puede deshacer y no devuelve dinero." confirm="Cancelar plan" danger onClose={close}
           action={(reason) => post(`/plans/${open.cancel.id}/cancel`, { reason })} />
       )}
     </div>

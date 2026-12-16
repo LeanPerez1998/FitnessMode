@@ -4,18 +4,19 @@ import { AuditService } from './audit.js';
 import { CurrentAuth, RequirePermission, RequireRole } from './auth.guard.js';
 import type { Auth } from './auth.service.js';
 import { CompaniesService } from './companies.service.js';
-import { amount, csv as Csv, day, email, text } from './fields.js';
+import { amount, csv as Csv, day, email, reason, text } from './fields.js';
 import { Accepts, fail, ZodPipe } from './http.js';
 
 const licenses = z.number('Indicá cuántas licencias').int().min(1, 'Como mínimo, 1 licencia').max(5000, 'Hasta 5000 licencias');
 
 const Company = z.object({
   name: text(), taxId: text(30), country: z.string().regex(/^[A-Z]{2}$/, 'Elegí un país'), currency: z.enum(['UYU', 'USD']),
-  billingEmail: email, paymentTerms: text().optional(), planName: text(),
+  billingEmail: email, paymentTerms: text().optional(), planName: text(), packageId: z.uuid('Elegí un paquete').optional(),
   pricePerLicense: amount.optional(),
   licenses, startsOn: day, endsOn: day.optional(), autoRenew: z.boolean(), adminEmail: email, contactId: z.uuid().optional(),
 }).refine((c) => !c.endsOn || c.endsOn >= c.startsOn, { path: ['endsOn'], message: 'La fecha de fin es anterior a la de inicio' });
 const Expand = z.object({ total: licenses, reason: text(500) });
+const Plan = z.object({ packageId: z.uuid('Elegí un paquete'), reason });
 const Email = z.object({ email });
 const AuditFilter = z.object({ q: z.string().trim().max(100).optional(), entity: z.string().max(40).optional(), before: z.uuid().optional() });
 
@@ -46,6 +47,11 @@ export class AdminController {
   @RequirePermission('COMPANIES', 'EDIT') @Post('companies/:id/licenses') @HttpCode(200) @Accepts(Expand)
   expand(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(Expand)) body: z.output<typeof Expand>, @CurrentAuth() auth: Auth) {
     return this.companies.expand(id, body.total, body.reason, auth.userId);
+  }
+
+  @RequirePermission('COMPANIES', 'EDIT') @Post('companies/:id/plan') @HttpCode(200) @Accepts(Plan)
+  setPlan(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodPipe(Plan)) body: z.output<typeof Plan>, @CurrentAuth() auth: Auth) {
+    return this.companies.setPlan(id, body.packageId, body.reason, auth.userId);
   }
 
   @RequirePermission('COMPANIES', 'EDIT') @Post('companies/:id/admins') @HttpCode(200) @Accepts(Email)

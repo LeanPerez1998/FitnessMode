@@ -4,6 +4,7 @@ import {
 } from '@fm/domain';
 import { audit } from './audit.js';
 import { AuthService } from './auth.service.js';
+import { BookingsService } from './bookings.service.js';
 import { asDate, contractInForce, contractWhere, dateOnly } from './contract.js';
 import { Db, type Tx } from './db.js';
 import type { NoteKind, Prisma, UserStatus } from './generated/client.js';
@@ -71,6 +72,7 @@ export class UsersService {
     private readonly db: Db,
     private readonly auth: AuthService,
     private readonly plans: PlansService,
+    private readonly bookings: BookingsService,
     private readonly mailer: Mailer,
   ) {}
 
@@ -142,17 +144,19 @@ export class UsersService {
     const u = await this.find(this.db, id);
     const a = u.assignments.find((x) => !x.endedAt);
     const contract = a?.company.contract;
-    const [plans, notes, credits] = await Promise.all([
+    const [plans, notes, credits, bookings] = await Promise.all([
       this.plans.plansOf(id),
       // Incluye las notas de cuando era un contacto (RF-88).
       this.db.note.findMany({ where: { OR: [{ userId: id }, { contact: { userId: id } }] }, include: noteInclude, orderBy: { id: 'desc' } }),
       this.db.creditMove.findMany({ where: { planItem: { plan: { userId: id } } }, include: { planItem: { include: { service: true } } }, orderBy: { id: 'desc' }, take: 50 }),
+      this.bookings.history(id),
     ]);
     return {
       ...this.row(u, today), phone: u.phone, createdAt: u.createdAt.toISOString(), staff: u.roles.some((r) => STAFF.includes(r.role)),
       company: a && contract ? { id: a.company.id, name: a.company.name, planName: contract.planName, contractInForce: contractInForce(contract, today) } : null,
       plans, notes: notes.map(noteDto),
       credits: credits.map((c) => ({ at: c.at.toISOString(), service: c.planItem.service.name, delta: c.delta, reason: c.reason })),
+      bookings,
     };
   }
 
@@ -248,6 +252,8 @@ export class UsersService {
       return status === 'INVITED' ? this.auth.inviteMail(tx, u, INVITE_TEXT) : null;
     });
     if (mail) await this.mailer.send(mail);
+    // Suspendido o dado de baja: libera los lugares que tenía reservados.
+    if (action !== 'ENABLE') await this.bookings.recheck(id);
   }
 
   async bulk(

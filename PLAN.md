@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.4 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0, 1 y 2 construidas, sin publicar todavía
+Versión 0.5 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas, sin publicar todavía
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -24,7 +24,7 @@ TypeScript en todo el proyecto, para compartir tipos y reglas entre backend y we
 | Base de datos | PostgreSQL con Prisma | Transacciones y bloqueos para licencias, cupos y créditos |
 | App del alumno y portales | Una sola PWA en Next.js con áreas por rol | Se instala en el teléfono; comparte login, componentes y despliegue |
 | App móvil, más adelante | React Native con Expo, sobre la misma API | Solo si la PWA funciona bien |
-| Tareas programadas | Vercel Cron o pg_cron de Supabase | En Vercel no hay procesos permanentes; se elige en la entrega 3 |
+| Tareas programadas | Vercel Cron o pg_cron de Supabase | En Vercel no hay procesos permanentes; se elige en la entrega 4B, con los recordatorios |
 | En vivo | LiveKit | Validar con una prueba de 100 alumnos antes de comprometerse |
 | On-demand | Mux o Cloudflare Stream | Se elige en la entrega 6, comparando costos |
 | Pagos web | Mercado Pago o dLocal | Depende del mercado objetivo |
@@ -68,7 +68,7 @@ Efectos sobre los requerimientos:
 | 0 | Base técnica y PWA | M | **Construida** |
 | 1 | Licencias Empresarial | M | **Construida** |
 | 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | **Construida** |
-| 3 | Agenda, profesores y reservas | L | 2 |
+| 3 | Agenda, profesores y reservas | L | **Construida** |
 | 4A | **Clases en vivo grupales con cámara** | XL | La sala, nada. Conectarla a reservas, la 3 |
 | 4B | PWA del alumno (**piloto**) | L | 3 y 4A |
 | 5 | Pagos online y Modo Personalizado | L | 2, y elegir pasarela |
@@ -115,8 +115,6 @@ Efectos sobre los requerimientos:
 
 | Qué | Dónde va |
 |---|---|
-| Clases y llamadas en Inicio, profesores por servicio | Entrega 3 |
-| Contrato de empresa atado a un paquete: hoy el plan incluido es un texto libre, y hace falta para saber qué puede reservar cada empleado | Entrega 3, antes de reservas |
 | Avisos por push y contactos que entran solos desde la web o WhatsApp | Entregas 4B y 7 |
 | Renovación automática, reembolsos y pagos de empresas. Hoy solo se anula un pago mal cargado | Entrega 5 |
 | Buscador general y cambiar el mail de un usuario | Sin asignar |
@@ -128,6 +126,30 @@ Efectos sobre los requerimientos:
 - Alta de profesores, disponibilidad, clases puntuales y recurrentes, sin choques de horario (RF-27 a RF-31, RF-35, RF-36).
 - Calendario del admin y llamadas 1:1 (RF-96 a RF-102).
 - Reserva, cupo, lista de espera, cancelación y devolución de créditos (RF-16 a RF-18, RF-37).
+- El contrato de cada empresa queda atado a un paquete, que define qué puede reservar cada empleado.
+
+**Cómo quedaron las reglas (para confirmar):**
+
+- **Cancelar sin costo:** hasta 4 horas antes; se cambia en Ajustes. Después, el crédito no se devuelve. Si la clase la cancela o la mueve el equipo, siempre se puede recuperar.
+- **Lista de espera:** no gasta el crédito hasta tener lugar. Si se libera un cupo antes del límite, entra la primera persona de la lista que pueda. Después del límite se avisa a todas y lo toma quien reserve primero.
+- **Con qué se paga una reserva:** primero lo ilimitado, después la empresa y al final los créditos propios que vencen antes.
+- **Empresas:** las cantidades del paquete son por persona y por mes calendario.
+- **Suspender, dar de baja o cancelar un plan** cancela las reservas que dependían de eso y libera los cupos.
+- **Profesores:** nunca dos clases a la misma hora. Fuera de su horario disponible, el equipo puede agendar igual.
+- **Clase propuesta por un profesor:** la ven los alumnos cuando el equipo la confirma.
+- **Sesión 1:1 pedida por un alumno:** la confirma el equipo, salvo que en Ajustes se active la confirmación automática.
+- **Reemplazos:** el pedido llega a los profesores que dan ese servicio y esa disciplina. Se ofrecen, y el equipo elige.
+- **Horas:** el equipo y los profesores ven la hora de Uruguay; cada alumno, la de su dispositivo.
+
+**Quedó afuera:**
+
+| Qué | Dónde va |
+|---|---|
+| Entrar a la clase en vivo | Entrega 4A |
+| Recordatorios por mail y push antes de la clase | Entrega 4B |
+| Enlace de video para las llamadas | Entrega 4A |
+| Series sin fin: hoy se cargan hasta seis meses por vez | Sin asignar |
+| Foto del profesor y sincronización con Google Calendar u Outlook. Hoy el alumno descarga un archivo de calendario | Entregas 4B y 7 |
 
 **Lista cuando:** 50 reservas simultáneas sobre una clase de 20 cupos dejan 20 reservas, 30 en espera y los créditos correctos.
 
