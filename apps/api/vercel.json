@@ -1,4 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "pnpm -F @fm/domain build && prisma generate && prisma migrate deploy"
+  "buildCommand": "pnpm -F @fm/domain build && pnpm exec prisma generate && pnpm exec prisma migrate deploy"
 }
