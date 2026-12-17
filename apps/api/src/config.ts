@@ -19,7 +19,8 @@ export type Config = z.infer<typeof schema>;
 export const CONFIG = Symbol('CONFIG');
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = schema.safeParse(env);
+  // La integración de Supabase en Vercel publica la conexión como POSTGRES_URL.
+  const parsed = schema.safeParse({ ...env, DATABASE_URL: env.DATABASE_URL ?? env.POSTGRES_URL });
   if (!parsed.success) throw new Error(`Configuración inválida:\n${z.prettifyError(parsed.error)}`);
   return parsed.data;
 }
