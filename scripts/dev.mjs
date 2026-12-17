@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadEnvFile } from 'node:process';
+import { installed, LOCAL, startLivekit } from './livekit.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const envFile = resolve(root, '.env');
@@ -20,9 +21,10 @@ if (url.hostname !== '127.0.0.1') throw new Error('pnpm dev solo usa la base loc
 delete process.env.DIRECT_URL;
 
 const databaseDir = resolve(root, '.data/pg');
+// En UTC, como Supabase: Prisma lee las horas sin su zona.
 const pg = new EmbeddedPostgres({
   databaseDir, user: url.username, password: url.password, port: Number(url.port), persistent: true,
-  initdbFlags: ['--encoding=UTF8', '--locale=C'], onLog: () => {}, onError: (e) => e && console.error(String(e)),
+  initdbFlags: ['--encoding=UTF8', '--locale=C'], postgresFlags: ['-c', 'timezone=UTC'], onLog: () => {}, onError: (e) => e && console.error(String(e)),
 });
 const fresh = !existsSync(resolve(databaseDir, 'PG_VERSION'));
 if (fresh) await pg.initialise();
@@ -30,6 +32,17 @@ await pg.start();
 if (fresh) await pg.createDatabase(url.pathname.slice(1));
 
 const children = [];
+if (!process.env.LIVEKIT_URL) {
+  if (installed()) {
+    try {
+      const { url, child } = await startLivekit();
+      children.push(child);
+      Object.assign(process.env, LOCAL, { LIVEKIT_URL: url });
+    } catch (e) {
+      console.error(`Clases en vivo apagadas. ${e.message}`);
+    }
+  } else console.log('Clases en vivo apagadas: corré `pnpm livekit` una vez para descargar el servidor de video.');
+}
 let stopping = false;
 async function stop(code = 0) {
   if (stopping) return;

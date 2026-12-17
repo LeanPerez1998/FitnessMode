@@ -22,6 +22,8 @@ export interface Me {
   plans: PlanDto[];
   /** La hora del negocio: en ella se cargan y se muestran las agendas del equipo. */
   timeZone: string;
+  /** Las clases en vivo están activadas. */
+  live: boolean;
 }
 
 export interface SummaryDto {
@@ -395,3 +397,38 @@ export interface SessionOptionDto {
   minutes: number;
   teachers: { id: string; name: string; bio: string | null }[];
 }
+
+// --- Clases en vivo ---
+
+/** Minutos antes del inicio en que abre la sala, y después del fin en que cierra. */
+export const LIVE_OPENS = 15;
+export const LIVE_CLOSES = 30;
+export const TEACHER_IDENTITY = 'profe';
+export const REACTIONS = ['👏', '🔥', '💪', '❤️', '😅'] as const;
+
+export interface LiveDto {
+  id: string;
+  title: string;
+  kind: EventKind;
+  teacher: string;
+  role: 'TEACHER' | 'STUDENT';
+  startsAt: string;
+  endsAt: string;
+  opensAt: string;
+  /** Hora del servidor, para que el temporizador no dependa del reloj del teléfono. */
+  now: string;
+  state: 'EARLY' | 'OPEN' | 'ENDED';
+}
+export interface LiveEntryDto extends LiveDto {
+  url: string;
+  identity: string;
+  /** Permiso para la sala donde publica el profesor. */
+  stage: string;
+  /** Permiso para la sala de cámaras de alumnos. null en sesiones de a dos. */
+  cams: string | null;
+}
+export interface LivePersonDto { identity: string; name: string }
+export type LiveMessage =
+  | { type: 'chat'; from: string; text: string; private: boolean }
+  | { type: 'reaction'; from: string; emoji: string };
+export interface LiveRoomState { timer: { label: string | null; seconds: number; endsAt: string } | null }

@@ -17,6 +17,8 @@ import { CONFIG, loadConfig, type Config } from './config.js';
 import { ContactsService } from './contacts.service.js';
 import { DashboardService } from './dashboard.service.js';
 import { Clock, Db } from './db.js';
+import { LiveController } from './live.controller.js';
+import { LiveService } from './live.service.js';
 import { Mailer } from './mail.js';
 import { PlansService } from './plans.service.js';
 import { CatalogController, ContactsController, DashboardController, PaymentsController, TeamController, UsersController } from './portal.controller.js';
@@ -44,12 +46,12 @@ class SystemController {
 
 @Module({
   controllers: [SystemController, AuthController, AdminController, CompanyController, DashboardController, UsersController, PaymentsController, CatalogController, ContactsController, TeamController,
-    AgendaController, TeachersController, SettingsController, TeacherController, StudentAgendaController],
+    AgendaController, TeachersController, SettingsController, TeacherController, StudentAgendaController, LiveController],
   providers: [
     { provide: CONFIG, useFactory: () => loadConfig() },
     { provide: APP_GUARD, useClass: AuthGuard },
     Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService, PlansService, UsersService, CatalogService, ContactsService, TeamService, DashboardService,
-    BookingsService, AgendaService, TeachersService,
+    BookingsService, AgendaService, TeachersService, LiveService,
   ],
 })
 export class AppModule {}

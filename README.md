@@ -14,6 +14,8 @@ pnpm dev
 
 La primera vez crea `.env`, la base local y datos de ejemplo.
 
+Para las clases en vivo, corré `pnpm livekit` una vez: descarga el servidor de video a `.tools/` y comprueba su huella. Sin él, todo lo demás funciona igual y las pruebas de video se saltean. Para usar LiveKit Cloud, cargá las tres variables `LIVEKIT_*` de `.env.example`.
+
 | Dirección | Qué es |
 |---|---|
 | http://localhost:3000 | Portales y PWA |
@@ -27,13 +29,14 @@ Los usuarios de prueba están en `.env` (`SEED_*`): Leandro, que configura el do
 | Carpeta | Contenido |
 |---|---|
 | `packages/domain` | Reglas puras (licencias, planes, agenda, período, CSV) y tipos compartidos |
-| `apps/api` | API: acceso, permisos, auditoría, empresas, usuarios, paquetes, pagos, contactos, agenda, profesores y reservas |
-| `apps/web` | PWA: `/admin`, `/empresa`, `/profesor`, `/inicio`, `/agenda` y acceso |
+| `apps/api` | API: acceso, permisos, auditoría, empresas, usuarios, paquetes, pagos, contactos, agenda, profesores, reservas y clases en vivo |
+| `apps/web` | PWA: `/admin`, `/empresa`, `/profesor`, `/inicio`, `/agenda`, `/en-vivo` y acceso |
 
 ## Comandos
 
 ```
-pnpm test                                   # reglas + API contra un PostgreSQL real
+pnpm test                                   # reglas + API contra PostgreSQL y LiveKit reales
+pnpm livekit                                # descarga el servidor de video local
 pnpm typecheck
 pnpm build
 pnpm -F @fm/api admin invite-admin <mail>   # primer administrador

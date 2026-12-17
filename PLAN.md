@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.7 · 17/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas y desplegadas en Vercel con la base en Supabase, como entorno de pruebas
+Versión 0.8 · 17/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas y desplegadas en Vercel con la base en Supabase, como entorno de pruebas. Entrega 4A construida y probada en local; en línea queda apagada hasta cargar las claves de LiveKit Cloud
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -69,7 +69,7 @@ Efectos sobre los requerimientos:
 | 1 | Licencias Empresarial | M | **Construida** |
 | 2 | Portal admin: usuarios, servicios, paquetes, pago manual | L | **Construida** |
 | 3 | Agenda, profesores y reservas | L | **Construida** |
-| 4A | **Clases en vivo grupales con cámara** | XL | La sala, nada. Conectarla a reservas, la 3 |
+| 4A | **Clases en vivo grupales con cámara** | XL | **Construida en local.** Faltan LiveKit Cloud y las pruebas con teléfonos reales y con 100 alumnos |
 | 4B | PWA del alumno (**piloto**) | L | 3 y 4A |
 | 5 | Pagos online y Modo Personalizado | L | 2, y elegir pasarela |
 | 6 | Videos on-demand | L | 4A y 4B |
@@ -145,9 +145,8 @@ Efectos sobre los requerimientos:
 
 | Qué | Dónde va |
 |---|---|
-| Entrar a la clase en vivo | Entrega 4A |
 | Recordatorios por mail y push antes de la clase | Entrega 4B |
-| Enlace de video para las llamadas | Entrega 4A |
+| Enlace de video para las llamadas con contactos: no tienen cuenta, así que necesitan otra forma de entrar | Sin asignar |
 | Series sin fin: hoy se cargan hasta seis meses por vez | Sin asignar |
 | Foto del profesor y sincronización con Google Calendar u Outlook. Hoy el alumno descarga un archivo de calendario | Entregas 4B y 7 |
 
@@ -170,7 +169,27 @@ Pedido de Jorge del 16/12/2026. **Regla: los alumnos ven al profesor, pero no se
 - **Acceso:** solo entra quien tiene reserva, con un permiso de corta duración que emite la API. Si la empresa da de baja a alguien, también sale de la sala.
 - **Clases grandes:** cada alumno recibe un solo video, el del profesor, lo que cuida datos y batería. La carga mayor queda del lado del profesor; el límite de cámaras por página sale de la prueba técnica.
 
-**Orden:** primero un prototipo local de la sala, sin reservas, con varias personas simuladas. Después, la prueba de 100 alumnos con latencia menor a 1 segundo y el costo por clase. Esa prueba necesita un servidor en internet, así que espera a que Jorge autorice desplegar.
+**Cómo quedó (para confirmar):**
+
+- **Dos salas por clase.** En una publica el profesor y los alumnos solo reciben. En la otra publican su cámara los alumnos y solo el profesor recibe. Lo aplica el servidor de video: una app modificada tampoco puede pedir la cámara de otro alumno. Una prueba automática lo verifica con video real.
+- **Nombres:** en la sala cada alumno es un código. Los nombres los recibe solo el profesor.
+- **Entrada:** desde 15 minutos antes y hasta 30 minutos después del horario. Entrar marca la asistencia. Al terminar la clase, quien no entró queda ausente; el profesor lo puede corregir.
+- **Micrófono del alumno:** cerrado hasta que el profesor le da la palabra. Cuando la tiene, lo escuchan todos, pero no lo ven.
+- **Chat:** lo que escribe un alumno lo lee solo el profesor. El profesor escribe a todos o a uno en privado. No se guarda.
+- **Sacar a alguien:** no puede volver a esa clase y no recupera el crédito.
+- **Bajas en plena clase:** si se suspende a alguien, se cancela su plan o la empresa lo da de baja, sale en el momento. Cambiar de plan no lo saca si el nuevo incluye la clase.
+- **Profesor:** ve 11 cámaras por página en computadora y 5 en teléfono. Compartir pantalla o el audio de una pestaña funciona solo en computadora; desde el teléfono, la música pasa por el micrófono sin filtrar.
+
+**Costo con LiveKit Cloud** (precios publicados al 17/12/2026, en dólares):
+
+| Plan | Por mes | Minutos de conexión | Datos | A la vez |
+|---|---|---|---|---|
+| Build | 0 | 5.000; al pasarse, se corta | 50 GB | 100 conexiones |
+| Ship | 50 | 150.000; después 0,0005 por minuto | 250 GB; después 0,12 por GB | 1.000 conexiones |
+
+Estimación sin medir: una clase de 45 minutos con 20 alumnos usa entre 1.000 y 1.900 minutos y unos 13 GB. Build alcanza para 2 a 4 clases así por mes; Ship, para unas 19, y cada clase extra sale cerca de 1,50. Un alumno ocupa una conexión, o dos si prende la cámara.
+
+**Falta:** crear la cuenta de LiveKit Cloud y cargar las claves en Vercel; probar en iPhone y Android reales; probar 100 alumnos con latencia menor a 1 segundo y medir el costo. La prueba de 100 no entra en Build si prenden la cámara.
 
 **Lista cuando:** un profesor da una clase con música a alumnos en iPhone, Android y web, ve las cámaras de todos, y ningún alumno recibe el video de otro.
 
@@ -226,7 +245,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 4. **Ciclo del Modo Personalizado.** RQ-25 prorratea por ciclo, pero un pack de 8 clases es un pago único. Propuesta: usar su vigencia como ciclo.
 5. **Estado "Vencido"** aparece como filtro, pero no en los estados de RF-80. Propuesta: calcularlo por fecha, no guardarlo.
 6. **Contactos no muestra la etapa "Perdido"** (RF-86). Se agrega.
-7. **Micrófono del alumno.** El mockup de clase en vivo lo tiene, pero RF-20 solo menciona la cámara. Propuesta: apagado y habilitado por el profesor.
+7. **Micrófono del alumno.** El mockup de clase en vivo lo tiene, pero RF-20 solo menciona la cámara. Se construyó así: apagado y habilitado por el profesor.
 8. **Suspender usuario.** El mockup lo hace con un interruptor directo; RF-80 exige motivo. Se agrega un diálogo.
 
 ## 7. Decisiones pendientes
@@ -253,7 +272,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | Riesgo | Cómo se reduce |
 |---|---|
 | Las tiendas rechazan el modelo de cobro | Validarlo antes de empezar la app móvil |
-| El en vivo no llega a 100 alumnos o sale caro | Prueba técnica y cálculo de costo por clase al inicio de la entrega 4A |
+| El en vivo no llega a 100 alumnos o sale caro | Costo estimado en la entrega 4A; falta medirlo con 100 alumnos en LiveKit Cloud |
 | Errores en créditos o cupos | Movimientos que no se editan, bloqueos y pruebas de simultaneidad |
 | Fecha de nacimiento, aptitud física y cámara son datos sensibles | Pedir lo mínimo, registrar consentimiento y consultar a un abogado por la Ley 18.331 |
 | Alcance muy grande (122 RF y 25 RQ) | Cada entrega se puede usar sola; nada de la 7 antes del piloto |
@@ -262,7 +281,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 
 El código está publicado desde el 17/12/2026 en el repo público `LeanPerez1998/FitnessMode` de GitHub (cuenta y visibilidad decididas por Jorge). Desde ese día también está desplegada como entorno de pruebas: la web en https://fitnessmode-web.vercel.app y la API en `fitnessmode-api`, con la base en Supabase. Cada push a `main` despliega los dos proyectos y aplica las migraciones.
 
-1. Elegir qué sigue: el prototipo local de la sala en vivo (propuesta, porque es la parte con más riesgo técnico) o la entrega 3, agenda y reservas.
+1. Activar las clases en vivo en línea: LiveKit Cloud y sus tres claves en el proyecto `fitnessmode-api` de Vercel (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`). Después, probarlas con teléfonos reales y seguir con la entrega 4B.
 2. Antes de abrirlo a usuarios reales: contratar el envío de mails (Resend) con un dominio propio, porque sin eso el registro y las invitaciones no funcionan en línea; pasar Vercel a un plan comercial; y desactivar la Data API de Supabase o activar seguridad por filas.
 
 Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.

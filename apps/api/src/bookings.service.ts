@@ -8,6 +8,7 @@ import { asDate, contractInForce, dateOnly } from './contract.js';
 import { Clock, Db, type Tx } from './db.js';
 import type { Booking, Prisma } from './generated/client.js';
 import { fail } from './http.js';
+import { LiveService } from './live.service.js';
 import { Mailer, type Mail } from './mail.js';
 
 export const eventInclude = { host: { select: { id: true, name: true, email: true } }, service: { select: { id: true, name: true } } } satisfies Prisma.EventInclude;
@@ -26,7 +27,7 @@ const isDeadlock = (e: unknown) => {
  */
 @Injectable()
 export class BookingsService {
-  constructor(private readonly db: Db, private readonly clock: Clock, private readonly mailer: Mailer, @Inject(CONFIG) private readonly config: Config) {}
+  constructor(private readonly db: Db, private readonly clock: Clock, private readonly mailer: Mailer, private readonly live: LiveService, @Inject(CONFIG) private readonly config: Config) {}
 
   private today = () => localDate(this.clock.now(), this.config.TIME_ZONE);
   private day = (e: { startsAt: Date }) => localDate(e.startsAt, this.config.TIME_ZONE);
@@ -205,7 +206,7 @@ export class BookingsService {
     e.status === 'REQUESTED' || b.status === 'WAITING' || this.clock.now() <= freeUntil(e.startsAt, cancelHours) || (e.movedAt !== null && b.createdAt < e.movedAt);
 
   async cancelMine(userId: string, eventId: string): Promise<{ refunded: boolean }> {
-    return this.run(async (tx, mails) => {
+    const result = await this.run(async (tx, mails) => {
       const e = await this.lockEvent(tx, eventId);
       await this.lockUsers(tx, userId);
       const b = await this.active(tx, eventId, userId);
@@ -219,6 +220,8 @@ export class BookingsService {
       } else if (b.status === 'BOOKED') await this.promote(tx, e, mails);
       return { refunded };
     });
+    await this.live.recheck(userId);
+    return result;
   }
 
   private close = (tx: Tx, e: EventRow, reason: string) => tx.event.update({ where: { id: e.id }, data: { status: 'CANCELED', canceledReason: reason } });
@@ -240,7 +243,7 @@ export class BookingsService {
 
   /** El equipo saca a alguien de la clase: siempre devuelve. */
   async remove(eventId: string, bookingId: string, reason: string, actorId: string): Promise<void> {
-    await this.run(async (tx, mails) => {
+    const userId = await this.run(async (tx, mails) => {
       const e = await this.lockEvent(tx, eventId);
       const b = await tx.booking.findFirst({ where: { id: bookingId, eventId, status: { not: 'CANCELED' } }, include: { user: true } });
       if (!b) throw fail(404, 'NOT_FOUND', 'Esa persona ya no está en la clase.');
@@ -252,7 +255,9 @@ export class BookingsService {
         mails.push(this.mail(b.user.email, `Cancelamos tu lugar en ${e.title}`, `Ya no estás en ${e.title}, del ${this.when(e.startsAt)}. Si habías usado un crédito, te lo devolvimos.`));
         if (b.status === 'BOOKED') await this.promote(tx, e, mails);
       }
+      return b.userId;
     });
+    await this.live.recheck(userId);
   }
 
   /**
@@ -289,6 +294,7 @@ export class BookingsService {
    * Las que perdieron su cobertura pasan a otro plan, si lo hay; si no, se cancelan y el lugar queda libre.
    */
   async recheck(userId: string): Promise<void> {
+    await this.live.recheck(userId);
     const rows = await this.db.booking.findMany({
       where: { userId, status: { not: 'CANCELED' }, event: { startsAt: { gt: this.clock.now() }, status: { not: 'CANCELED' } } },
       select: { eventId: true }, orderBy: { event: { startsAt: 'asc' } },

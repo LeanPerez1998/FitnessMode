@@ -2,6 +2,7 @@
 import { addDays, type AgendaItemDto, type MyBookingDto } from '@fm/domain';
 import Link from 'next/link';
 import { useState } from 'react';
+import { LiveLink } from '@/components/live-link';
 import { ClassModal, ClassRow, StudentShell } from '@/components/student';
 import { Notice, Pill } from '@/components/ui';
 import { query, shortDate, useApi, useMe } from '@/lib/api';
@@ -31,6 +32,7 @@ function Student() {
           <span className="muted">Tu próxima clase</span><h2>{next.title}</h2><span className="date">{whenLabel(next.startsAt, next.endsAt)}, con {next.teacher}</span>
         </Link>
       )}
+      {next && <LiveLink event={{ ...next, id: next.eventId }} />}
       {!active && <Notice tone="info">No tenés un plan activo. Tu cuenta y tu historial siguen guardados.</Notice>}
       {classes.data && (
         <section className="card">

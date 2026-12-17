@@ -2,9 +2,10 @@
 import { CONTACT_STAGES, type AgendaOptionsDto, type ContactDto, type ContactsDto, type EventBookingDto, type EventDetailDto, type EventDto, type EventKind, type Scope } from '@fm/domain';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { api, query, shortDate, useApi, value } from '@/lib/api';
+import { api, query, shortDate, useApi, useMe, value } from '@/lib/api';
 import { BOOKING, DIFFICULTY, EVENT_KIND, EVENT_STATUS, STAGE, WEEKDAYS } from '@/lib/labels';
 import { clock, dayOf, minutesBetween, whenLabel } from '@/lib/time';
+import { LiveLink } from './live-link';
 import { PersonPicker } from './payment-form';
 import { Button, Check, Chips, Field, Modal, Notice, Pill, ReasonModal, Select, TextArea, useSubmit } from './ui';
 
@@ -162,6 +163,7 @@ export function EventModal({ id, base, teacher, options, zone, canEdit, onClose,
   id: string; base: string; teacher?: boolean; options?: AgendaOptionsDto; zone?: string; canEdit: boolean; onClose: () => void; onChange: (text?: string) => Promise<unknown>;
 }) {
   const { data: e, error, mutate } = useApi<EventDetailDto>(`${base}/${id}`);
+  const { data: me } = useMe();
   const [mode, setMode] = useState<Mode>('view');
   const [failed, setFailed] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -243,6 +245,7 @@ export function EventModal({ id, base, teacher, options, zone, canEdit, onClose,
         {failed && <Notice>{failed}</Notice>}
         <div><p className="date">{whenLabel(e.startsAt, e.endsAt, zone)}</p>
           <div className="row" style={{ marginTop: 8 }}><Pill tone={EVENT_STATUS[e.status].tone}>{EVENT_STATUS[e.status].label}</Pill><Pill tone="neutral">{EVENT_KIND[e.kind]}</Pill>{e.company && <Pill tone="info">Solo {e.company.name}</Pill>}{e.seriesId && <Pill tone="neutral">Se repite</Pill>}</div></div>
+        {e.status === 'SCHEDULED' && e.host.id === me?.id && <LiveLink event={e} />}
         {e.canceledReason && <Notice tone="info">Motivo: {e.canceledReason}</Notice>}
         {e.replacement && (
           <section className="stack" style={{ gap: 8 }}>

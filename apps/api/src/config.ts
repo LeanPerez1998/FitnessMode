@@ -13,6 +13,10 @@ const schema = z
     LICENSE_COUNT_NEVER_SIGNED_IN: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
     RESEND_API_KEY: z.string().optional(),
     MAIL_FROM: z.string().optional(),
+    // Clases en vivo. Sin las tres, la app funciona igual y no ofrece entrar a la sala.
+    LIVEKIT_URL: z.url().or(z.literal('')).optional(),
+    LIVEKIT_API_KEY: z.string().optional(),
+    LIVEKIT_API_SECRET: z.string().optional(),
   });
 
 export type Config = z.infer<typeof schema>;

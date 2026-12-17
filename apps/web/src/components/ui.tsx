@@ -23,6 +23,17 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   back: 'M15 6l-6 6 6 6',
   logout: 'M10 4H5v16h5M14 8l4 4-4 4M8 12h10',
+  mic: 'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',
+  micOff: 'M9 9v2a3 3 0 005 2.2M15 10V6a3 3 0 00-5.8-1M5 11a7 7 0 0011 5.7M19 11a7 7 0 01-.6 2.8M12 18v3M4 4l16 16',
+  muteAll: 'M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6',
+  camera: 'M3 7h13v11H3zM16 11l5-3v9l-5-3',
+  cameraOff: 'M8 7h8v8M16 11l5-3v9l-3-1.8M14 18H3V7M4 3l16 18',
+  screen: 'M3 5h18v12H3zM9 21h6M12 14V8M9 11l3-3 3 3',
+  music: 'M9 18V6l10-2v12M9 18a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM19 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z',
+  mirror: 'M12 3v18M8 8l-5 8h5zM16 8l5 8h-5z',
+  hand: 'M8 13V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-2 7-6 7-3 0-4.5-1.5-6-4l-2-4a1.5 1.5 0 012.5-1.5z',
+  heart: 'M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z',
+  hangup: 'M3 15c5-5 13-5 18 0l-2 3-4-2v-3a10 10 0 00-6 0v3l-4 2z',
 };
 export type IconName = keyof typeof PATHS;
 export const Icon = ({ name }: { name: IconName }) => (

@@ -6,6 +6,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "dev": "node scripts/dev.mjs",
+    "livekit": "node scripts/livekit.mjs",
     "build": "pnpm -r build",
     "test": "pnpm -F @fm/domain build && pnpm -r test",
     "typecheck": "pnpm -F @fm/domain build && pnpm -r typecheck"

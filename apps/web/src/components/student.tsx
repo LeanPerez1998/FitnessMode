@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { api, query, useApi } from '@/lib/api';
 import { DIFFICULTY } from '@/lib/labels';
 import { clock, dayName, dayOf, whenLabel } from '@/lib/time';
+import { LiveLink } from './live-link';
 import { Shell } from './shell';
 import { Button, Modal, Notice, Pill, Select } from './ui';
 
@@ -73,6 +74,7 @@ export function ClassModal({ item: c, booking, onClose, onChange }: { item: Agen
             <Button kind="secondary" busy={busy} onClick={cancel}>Salir de la lista de espera</Button>
           </>
         )}
+        {c.mine === 'BOOKED' && <LiveLink event={{ ...c, kind: 'CLASS' }} />}
         {c.mine === 'BOOKED' && booking && (asking ? (
           <>
             <Notice tone={booking.refundable || !booking.usesCredit ? 'info' : 'warning'}>{!booking.usesCredit ? 'Le damos tu lugar a otra persona.' : booking.refundable ? 'Recuperás el crédito.' : 'Ya pasó el límite para cancelar sin costo: no recuperás el crédito.'}</Notice>
@@ -97,6 +99,7 @@ export function SessionModal({ booking: b, onClose, onChange }: { booking: MyBoo
       <div className="stack">
         {error && <Notice>{error}</Notice>}
         <p className="date">{whenLabel(b.startsAt, b.endsAt)}, con {b.teacher}</p>
+        {b.status === 'BOOKED' && <LiveLink event={{ ...b, id: b.eventId }} />}
         {b.status === 'REQUESTED' && <Notice tone="info">Falta que la confirmemos. Te avisamos por mail.</Notice>}
         {b.status !== 'WAITING' && b.usesCredit && !b.refundable && <Notice tone="warning">Ya pasó el límite para cancelar sin costo: si la cancelás, no recuperás el crédito.</Notice>}
         <div className="row">{b.status === 'BOOKED' && calendarLink(b)}<Button kind="danger" busy={busy} onClick={cancel}>{b.status === 'REQUESTED' ? 'Cancelar el pedido' : b.status === 'WAITING' ? 'Salir de la lista de espera' : 'Cancelar reserva'}</Button></div>

@@ -12,6 +12,7 @@ import { dateOnly } from './contract.js';
 import { Clock, Db, type Tx } from './db.js';
 import type { Prisma, Teacher } from './generated/client.js';
 import { fail } from './http.js';
+import { LiveService } from './live.service.js';
 import type { Mail } from './mail.js';
 
 export interface Details {
@@ -70,7 +71,7 @@ const qualifies = (t: TeacherRow, e: { serviceId: string | null; discipline: str
 @Injectable()
 export class AgendaService {
   constructor(
-    private readonly db: Db, private readonly clock: Clock, private readonly bookings: BookingsService, private readonly contacts: ContactsService,
+    private readonly db: Db, private readonly clock: Clock, private readonly bookings: BookingsService, private readonly contacts: ContactsService, private readonly live: LiveService,
     @Inject(CONFIG) private readonly config: Config,
   ) {}
 
@@ -280,7 +281,7 @@ export class AgendaService {
 
   /** RF-97: mover valida choques y avisa a los inscriptos. En una serie, mueve la misma cantidad de días y deja la hora elegida. */
   async update(id: string, input: Details & { scope: Scope; onConflict: 'FAIL' | 'FORCE' }, actorId: string): Promise<void> {
-    await this.bookings.run(async (tx, mails) => {
+    const changed = await this.bookings.run(async (tx, mails) => {
       const events = await this.targets(tx, id, input.scope);
       const first = events.find((e) => e.id === id)!;
       const shift = Math.round((Date.parse(input.day) - Date.parse(localDate(first.startsAt, this.zone))) / 86_400_000);
@@ -324,12 +325,14 @@ export class AgendaService {
         actorId, action: 'event.updated', entity: 'Event', entityId: id, before: facts({ ...first, host: first.host.name }),
         after: { ...facts({ ...after, host: after.host.name }), ...(events.length > 1 && { dates: events.length }) },
       });
+      return planned.filter((p) => p.moved || p.e.hostId !== input.hostId).map((p) => p.e);
     });
+    await this.live.closeOpen(changed);
   }
 
   /** RF-37: si se cancela la clase, todos recuperan lo que usaron. */
   async cancel(id: string, reason: string, scope: Scope, viewer: Viewer): Promise<void> {
-    await this.bookings.run(async (tx, mails) => {
+    const closed = await this.bookings.run(async (tx, mails) => {
       const events = await this.targets(tx, id, scope);
       // El profesor solo retira lo que todavía no se publicó.
       if (viewer.teacher && events.some((e) => e.hostId !== viewer.userId || e.status !== 'REQUESTED' || e.kind !== 'CLASS')) throw fail(403, 'FORBIDDEN', 'Ya está publicada. Pedí un reemplazo.');
@@ -345,7 +348,9 @@ export class AgendaService {
         actorId: viewer.userId, action: 'event.canceled', entity: 'Event', entityId: id, reason,
         after: { name: events[0]!.title, startsAt: events[0]!.startsAt.toISOString(), ...(events.length > 1 && { dates: events.length }) },
       });
+      return events;
     });
+    await this.live.closeOpen(closed);
   }
 
   /** Publica lo que pidió un profesor o confirma la sesión que pidió un alumno. Rechazar es cancelar. */

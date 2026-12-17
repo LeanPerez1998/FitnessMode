@@ -3,6 +3,7 @@ import { addDays, type EventDto, type TeacherDto } from '@fm/domain';
 import Link from 'next/link';
 import { useState } from 'react';
 import { EventForm, EventModal, EventRow } from '@/components/agenda';
+import { LiveLink } from '@/components/live-link';
 import { Button, Icon, Notice, Pill } from '@/components/ui';
 import { api, query, useApi, useMe } from '@/lib/api';
 import { clock, dayName, dayOf, monday } from '@/lib/time';
@@ -59,7 +60,7 @@ export default function TeacherAgenda() {
         const list = events.filter((e) => dayOf(e.startsAt, zone) === d);
         return (
           <section key={d} className="card"><h3 className="date">{d === today ? 'Hoy' : dayName(d)}</h3>
-            {list.length ? <ul className="list">{list.map((e) => <li key={e.id}><EventRow event={e} zone={zone} hideHost onClick={() => setOpen(e.id)} /></li>)}</ul> : <p className="muted">No tenés nada hoy.</p>}</section>
+            {list.length ? <ul className="list">{list.map((e) => <li key={e.id}><EventRow event={e} zone={zone} hideHost onClick={() => setOpen(e.id)} />{e.status === 'SCHEDULED' && <LiveLink event={e} />}</li>)}</ul> : <p className="muted">No tenés nada hoy.</p>}</section>
         );
       })}
       {data && !days.length && <p className="card empty">No tenés nada agendado esta semana.</p>}

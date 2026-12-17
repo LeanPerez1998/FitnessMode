@@ -559,6 +559,8 @@ model Event {
   offers            String[]    @db.Uuid
   outcome           Outcome?
   canceledReason    String?
+  // El profesor terminó la clase en vivo.
+  liveEndedAt       DateTime?   @db.Timestamptz
   service           Service?    @relation(fields: [serviceId], references: [id], onDelete: Restrict)
   host              User        @relation(fields: [hostId], references: [id], onDelete: Restrict)
   company           Company?    @relation(fields: [companyId], references: [id], onDelete: Restrict)
@@ -589,6 +591,8 @@ model Booking {
   // Al cancelar: si se devolvió el crédito o la cantidad del mes.
   refunded     Boolean       @default(false)
   attended     Boolean?
+  // El profesor lo sacó de la sala: no puede volver a entrar a esa clase.
+  expelledAt   DateTime?     @db.Timestamptz
   event        Event         @relation(fields: [eventId], references: [id], onDelete: Restrict)
   user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   planItem     PlanItem?     @relation(fields: [planItemId], references: [id], onDelete: Restrict)
