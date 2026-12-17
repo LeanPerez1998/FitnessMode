@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.5 · 16/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas, sin publicar todavía
+Versión 0.6 · 17/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas. El código está en GitHub; la aplicación todavía no está desplegada
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -28,7 +28,7 @@ TypeScript en todo el proyecto, para compartir tipos y reglas entre backend y we
 | En vivo | LiveKit | Validar con una prueba de 100 alumnos antes de comprometerse |
 | On-demand | Mux o Cloudflare Stream | Se elige en la entrega 6, comparando costos |
 | Pagos web | Mercado Pago o dLocal | Depende del mercado objetivo |
-| Hosting, más adelante | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | Falta confirmar las cuentas. El plan gratuito de Vercel es para uso no comercial: verificar antes del lanzamiento |
+| Hosting, más adelante | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | GitHub ya está: repo público `LeanPerez1998/FitnessMode`. Falta confirmar las cuentas de Vercel y Supabase. El plan gratuito de Vercel es para uso no comercial: verificar antes del lanzamiento |
 
 Video, pagos, email y push van detrás de interfaces propias, con una versión simulada para desarrollo. Así se avanza sin contratar proveedores.
 
@@ -170,7 +170,7 @@ Pedido de Jorge del 16/12/2026. **Regla: los alumnos ven al profesor, pero no se
 - **Acceso:** solo entra quien tiene reserva, con un permiso de corta duración que emite la API. Si la empresa da de baja a alguien, también sale de la sala.
 - **Clases grandes:** cada alumno recibe un solo video, el del profesor, lo que cuida datos y batería. La carga mayor queda del lado del profesor; el límite de cámaras por página sale de la prueba técnica.
 
-**Orden:** primero un prototipo local de la sala, sin reservas, con varias personas simuladas. Después, la prueba de 100 alumnos con latencia menor a 1 segundo y el costo por clase. Esa prueba necesita un servidor en internet, así que espera a que Jorge autorice publicar.
+**Orden:** primero un prototipo local de la sala, sin reservas, con varias personas simuladas. Después, la prueba de 100 alumnos con latencia menor a 1 segundo y el costo por clase. Esa prueba necesita un servidor en internet, así que espera a que Jorge autorice desplegar.
 
 **Lista cuando:** un profesor da una clase con música a alumnos en iPhone, Android y web, ve las cámaras de todos, y ningún alumno recibe el video de otro.
 
@@ -260,9 +260,9 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 
 ## 9. Próximo paso
 
-Por ahora todo se trabaja en local (decisión de Jorge, 16/12/2026).
+El código está publicado desde el 17/12/2026 en el repo público `LeanPerez1998/FitnessMode` de GitHub (cuenta y visibilidad decididas por Jorge). La aplicación sigue corriendo solo en local: no hay nada desplegado en Vercel ni en Supabase.
 
 1. Elegir qué sigue: el prototipo local de la sala en vivo (propuesta, porque es la parte con más riesgo técnico) o la entrega 3, agenda y reservas.
-2. Antes de publicar: confirmar qué cuenta usar en GitHub, Vercel y Supabase, y contratar el envío de mails (Resend) con un dominio propio.
+2. Antes de desplegar: confirmar qué cuenta usar en Vercel y Supabase, y contratar el envío de mails (Resend) con un dominio propio.
 
 Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.
