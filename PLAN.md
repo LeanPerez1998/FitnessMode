@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.6 · 17/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas. El código está en GitHub; la aplicación todavía no está desplegada
+Versión 0.7 · 17/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas y desplegadas en Vercel con la base en Supabase, como entorno de pruebas
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -28,7 +28,7 @@ TypeScript en todo el proyecto, para compartir tipos y reglas entre backend y we
 | En vivo | LiveKit | Validar con una prueba de 100 alumnos antes de comprometerse |
 | On-demand | Mux o Cloudflare Stream | Se elige en la entrega 6, comparando costos |
 | Pagos web | Mercado Pago o dLocal | Depende del mercado objetivo |
-| Hosting, más adelante | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | GitHub ya está: repo público `LeanPerez1998/FitnessMode`. Falta confirmar las cuentas de Vercel y Supabase. El plan gratuito de Vercel es para uso no comercial: verificar antes del lanzamiento |
+| Hosting, más adelante | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | Hecho: repo público `LeanPerez1998/FitnessMode`, equipo `fitness-mode` en Vercel (proyectos `fitnessmode-web` y `fitnessmode-api`) y proyecto FitnessMode en Supabase. El plan gratuito de Vercel es para uso no comercial: verificar antes del lanzamiento |
 
 Video, pagos, email y push van detrás de interfaces propias, con una versión simulada para desarrollo. Así se avanza sin contratar proveedores.
 
@@ -260,9 +260,9 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 
 ## 9. Próximo paso
 
-El código está publicado desde el 17/12/2026 en el repo público `LeanPerez1998/FitnessMode` de GitHub (cuenta y visibilidad decididas por Jorge). La aplicación sigue corriendo solo en local: no hay nada desplegado en Vercel ni en Supabase.
+El código está publicado desde el 17/12/2026 en el repo público `LeanPerez1998/FitnessMode` de GitHub (cuenta y visibilidad decididas por Jorge). Desde ese día también está desplegada como entorno de pruebas: la web en https://fitnessmode-web.vercel.app y la API en `fitnessmode-api`, con la base en Supabase. Cada push a `main` despliega los dos proyectos y aplica las migraciones.
 
 1. Elegir qué sigue: el prototipo local de la sala en vivo (propuesta, porque es la parte con más riesgo técnico) o la entrega 3, agenda y reservas.
-2. Antes de desplegar: confirmar qué cuenta usar en Vercel y Supabase, y contratar el envío de mails (Resend) con un dominio propio.
+2. Antes de abrirlo a usuarios reales: contratar el envío de mails (Resend) con un dominio propio, porque sin eso el registro y las invitaciones no funcionan en línea; pasar Vercel a un plan comercial; y desactivar la Data API de Supabase o activar seguridad por filas.
 
 Las reglas de licencias usan los supuestos de la sección 5. La excepción del mail mal escrito está programada pero apagada: hoy se aplica RQ-13 tal cual. Se cambian con `LICENSE_PERIOD` y `LICENSE_COUNT_NEVER_SIGNED_IN`.
