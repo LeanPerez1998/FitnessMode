@@ -83,6 +83,7 @@ export class LiveService {
       id: e.id, title: e.title, kind: e.kind, teacher: e.host.name ?? 'Profesor', role: b ? 'STUDENT' : 'TEACHER',
       startsAt: e.startsAt.toISOString(), endsAt: e.endsAt.toISOString(), opensAt: this.opens(e).toISOString(), now: now.toISOString(),
       state: now < this.opens(e) ? 'EARLY' : now >= this.closes(e) || (b && e.liveEndedAt) ? 'ENDED' : 'OPEN',
+      studentCameras: e.kind !== 'CLASS' || e.studentCameras, videoSaver: e.videoSaver,
     };
   }
 
@@ -106,13 +107,15 @@ export class LiveService {
     const [stage, cams] = [this.stage(e.id), this.cams(e.id)];
     const { CAMERA, MICROPHONE } = TrackSource;
     const group = e.kind === 'CLASS';
+    // Sin cámaras de alumnos no hay sala de cámaras: nadie se conecta a ella y no suma minutos.
+    const camsRoom = group && e.studentCameras;
     const entry = { ...info, url: this.config.LIVEKIT_URL!, identity: b?.id ?? TEACHER_IDENTITY };
     if (!b) {
       // Si la había terminado sin querer, al volver a entrar se reabre.
       if (e.liveEndedAt) await this.db.event.update({ where: { id: e.id }, data: { liveEndedAt: null } });
       return {
         ...entry, stage: await this.token(TEACHER_IDENTITY, stage, { canPublish: true, canSubscribe: true }),
-        cams: group ? await this.token(TEACHER_IDENTITY, cams, { canPublish: false, canSubscribe: true }) : null,
+        cams: camsRoom ? await this.token(TEACHER_IDENTITY, cams, { canPublish: false, canSubscribe: true }) : null,
       };
     }
     // RF-22: entrar a la sala cuenta como asistencia. No pisa lo que haya cargado el profesor.
@@ -120,7 +123,7 @@ export class LiveService {
     return {
       ...entry,
       stage: await this.token(b.id, stage, group ? { canPublish: false, canSubscribe: true } : { canPublish: true, canPublishSources: [CAMERA, MICROPHONE], canSubscribe: true }),
-      cams: group ? await this.token(b.id, cams, { canPublish: true, canPublishSources: [CAMERA], canSubscribe: false }) : null,
+      cams: camsRoom ? await this.token(b.id, cams, { canPublish: true, canPublishSources: [CAMERA], canSubscribe: false }) : null,
     };
   }
 

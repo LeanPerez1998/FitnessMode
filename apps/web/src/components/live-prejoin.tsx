@@ -13,6 +13,7 @@ export function PreJoin({ live, onEnter }: { live: LiveDto; onEnter: (video: Loc
   const group = live.kind === 'CLASS';
   // En una clase grupal el alumno entra sin micrófono: lo habilita el profesor.
   const wantsMic = teacher || !group;
+  const wantsCam = teacher || live.studentCameras;
   const [video, setVideo] = useState<LocalVideoTrack | null>(null);
   const [audio, setAudio] = useState<LocalAudioTrack | null>(null);
   const [music, setMusic] = useState(false);
@@ -44,7 +45,7 @@ export function PreJoin({ live, onEnter }: { live: LiveDto; onEnter: (video: Loc
     setBusy('video');
     close('video');
     try {
-      const t = await createLocalVideoTrack({ ...camOptions(teacher), ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }) });
+      const t = await createLocalVideoTrack({ ...camOptions(teacher, live.videoSaver), ...(deviceId ? { deviceId: { exact: deviceId } } : { facingMode: 'user' }) });
       if (held.current.gone) return t.stop();
       held.current.video = t;
       setVideo(t);
@@ -92,19 +93,22 @@ export function PreJoin({ live, onEnter }: { live: LiveDto; onEnter: (video: Loc
   return (
     <div className="stack">
       {errors.enter && <Notice>{errors.enter}</Notice>}
-      <div className="live-preview">{video ? <LiveVideo track={video} mirror label="Tu cámara" /> : <p>Cámara apagada</p>}</div>
+      {wantsCam && <div className="live-preview">{video ? <LiveVideo track={video} mirror label="Tu cámara" /> : <p>Cámara apagada</p>}</div>}
       {errors.video && <Notice>{errors.video}</Notice>}
       {errors.audio && <Notice>{errors.audio}</Notice>}
-      <div className="row">
-        <Button kind="secondary" disabled={!!busy} onClick={() => (video ? close('video') : void openVideo())}>{video ? 'Apagar cámara' : 'Prender cámara'}</Button>
-        {wantsMic && <Button kind="secondary" disabled={!!busy} onClick={() => (audio ? close('audio') : void openAudio())}>{audio ? 'Apagar micrófono' : 'Prender micrófono'}</Button>}
-      </div>
+      {(wantsCam || wantsMic) && (
+        <div className="row">
+          {wantsCam && <Button kind="secondary" disabled={!!busy} onClick={() => (video ? close('video') : void openVideo())}>{video ? 'Apagar cámara' : 'Prender cámara'}</Button>}
+          {wantsMic && <Button kind="secondary" disabled={!!busy} onClick={() => (audio ? close('audio') : void openAudio())}>{audio ? 'Apagar micrófono' : 'Prender micrófono'}</Button>}
+        </div>
+      )}
       {audio && <Level track={audio} />}
       {(video || audio) && <div className="grid2">{video && picker('videoinput', 'Cámara', video, openVideo)}{audio && picker('audioinput', 'Micrófono', audio, openAudio)}</div>}
       {teacher && audio && <Check label="Voy a poner música: no filtrar el sonido" checked={music} disabled={!!busy} onChange={(e) => { setMusic(e.target.checked); void openAudio(audio.mediaStreamTrack.getSettings().deviceId, e.target.checked); }} />}
       <p className="muted">{teacher
-        ? group ? 'Los alumnos te ven y te escuchan. Entre ellos no se ven.' : 'Es una sesión de a dos.'
-        : group ? 'Tu cámara es opcional y la ve solo el profesor, nunca los demás alumnos. Entrás sin micrófono.' : 'Es una sesión de a dos: solo el profesor te ve y te escucha.'}</p>
+        ? group ? `Los alumnos te ven y te escuchan. Entre ellos no se ven.${live.studentCameras ? '' : ' En esta clase los alumnos no prenden la cámara.'}${live.videoSaver ? ' Transmitís en calidad baja para ahorrar datos.' : ''}` : 'Es una sesión de a dos.'
+        : !group ? 'Es una sesión de a dos: solo el profesor te ve y te escucha.'
+          : live.studentCameras ? 'Tu cámara es opcional y la ve solo el profesor, nunca los demás alumnos. Entrás sin micrófono.' : 'En esta clase no se usan las cámaras de los alumnos. Entrás sin cámara ni micrófono.'}</p>
       <Button busy={busy === 'enter'} disabled={!!busy} onClick={enter}>Entrar</Button>
     </div>
   );

@@ -17,6 +17,7 @@ const weekday = z.number().int().min(1).max(7);
 const id = (message: string) => z.uuid(message).nullish().transform((v) => v ?? null);
 const details = {
   title: optional(120), description: optional(1000), discipline: optional(60), equipment: optional(300), difficulty: z.enum(DIFFICULTIES).default('ALL'),
+  studentCameras: z.boolean().optional(), videoSaver: z.boolean().optional(),
   hostId: z.uuid('Elegí quién la da'), day, time, minutes: z.number('Escribí los minutos').int().min(10, 'Desde 10 minutos').max(240, 'Hasta 240 minutos'),
   capacity: z.number('Escribí el cupo').int('Escribí un número entero').min(1, 'Como mínimo, 1 lugar').max(500, 'Hasta 500 lugares').nullish().transform((v) => v ?? null),
 };

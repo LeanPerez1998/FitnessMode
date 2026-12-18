@@ -52,6 +52,7 @@ export function EventForm({ draft, options, base, teacher, zone, onClose, onDone
     const details = {
       title: value(d, 'title'), description: value(d, 'description'), discipline: value(d, 'discipline'), equipment: value(d, 'equipment'), difficulty: value(d, 'difficulty') ?? 'ALL',
       hostId, day: d.get('day'), time: d.get('time'), minutes: number('minutes'), capacity: number('capacity'), onConflict: onConflict.current,
+      ...(kind === 'CLASS' && { studentCameras: d.has('studentCameras'), videoSaver: d.get('videoSaver') === 'saver' }),
     };
     onConflict.current = 'FAIL';
     if (event) {
@@ -120,6 +121,11 @@ export function EventForm({ draft, options, base, teacher, zone, onClose, onDone
           <>
             <Select label="Nivel" name="difficulty" defaultValue={event?.difficulty} options={DIFFICULTY} />
             <Field label="Qué necesita tener (opcional)" name="equipment" defaultValue={event?.equipment ?? ''} placeholder="Colchoneta, dos botellas de agua" error={f.equipment} />
+            <fieldset className="stack plain" style={{ gap: 10 }}><legend>Video en vivo</legend>
+              <Check label="Los alumnos pueden prender la cámara (la ve solo el profesor)" name="studentCameras" defaultChecked={event?.studentCameras ?? true} />
+              <Select label="Calidad del video del profesor" name="videoSaver" defaultValue={event?.videoSaver ? 'saver' : 'high'} options={[['high', 'Alta (720p)'], ['saver', 'Ahorro de datos (360p)']]} />
+              <small>Sin cámaras de alumnos y en ahorro de datos, la clase consume mucho menos. Los cambios valen para quien entra a la sala después de guardarlos.</small>
+            </fieldset>
           </>
         )}
         <TextArea label={kind === 'CLASS' ? 'Descripción (opcional)' : 'Detalle (opcional)'} name="description" defaultValue={event?.description ?? ''} error={f.description} />
@@ -263,6 +269,7 @@ export function EventModal({ id, base, teacher, options, zone, canEdit, onClose,
           {e.discipline && <div><dt>Disciplina</dt><dd>{e.discipline}</dd></div>}
           {group && <div><dt>Nivel</dt><dd>{DIFFICULTY[e.difficulty]}</dd></div>}
           {e.equipment && <div><dt>Necesita</dt><dd>{e.equipment}</dd></div>}
+          {group && <div><dt>Video en vivo</dt><dd>{e.studentCameras ? 'Con cámaras de alumnos' : 'Sin cámaras de alumnos'} · {e.videoSaver ? 'ahorro de datos' : 'calidad alta'}</dd></div>}
         </dl>
         {e.description && <p>{e.description}</p>}
         {group && !requested && (

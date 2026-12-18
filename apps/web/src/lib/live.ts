@@ -6,7 +6,8 @@ import { api, ApiError } from './api';
 
 /** La música pasa por el micrófono: los filtros pensados para voz la cortan. */
 export const micOptions = (music: boolean) => ({ echoCancellation: !music, noiseSuppression: !music, autoGainControl: !music });
-export const camOptions = (teacher: boolean) => ({ resolution: (teacher ? VideoPresets.h720 : VideoPresets.h360).resolution });
+/** El profesor transmite en 720p, o en 360p si la clase ahorra datos. Los alumnos, siempre en 360p. */
+export const camOptions = (teacher: boolean, saver = false) => ({ resolution: (teacher && !saver ? VideoPresets.h720 : VideoPresets.h360).resolution });
 
 export interface Session {
   entry: LiveEntryDto;
@@ -21,12 +22,13 @@ export interface Session {
 /** Conecta a las salas que dio la API. En una clase grupal, la cámara del alumno va a una sala de la que solo recibe el profesor. */
 export async function connect(entry: LiveEntryDto, video: LocalVideoTrack | null, audio: LocalAudioTrack | null): Promise<Session> {
   const teacher = entry.role === 'TEACHER';
+  const saver = entry.videoSaver;
   const skew = Date.parse(entry.now) - Date.now();
   const make = () => new Room({
     // Solo se descarga lo que está a la vista, y al tamaño en que se ve.
     adaptiveStream: true, dynacast: true,
-    publishDefaults: { audioPreset: AudioPresets.music, dtx: false, videoSimulcastLayers: teacher ? [VideoPresets.h180, VideoPresets.h360] : [VideoPresets.h180] },
-    videoCaptureDefaults: camOptions(teacher),
+    publishDefaults: { audioPreset: AudioPresets.music, dtx: false, videoSimulcastLayers: teacher && !saver ? [VideoPresets.h180, VideoPresets.h360] : [VideoPresets.h180] },
+    videoCaptureDefaults: camOptions(teacher, saver),
   });
   const stage = make();
   const cams = entry.cams ? make() : null;

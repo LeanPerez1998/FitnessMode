@@ -131,17 +131,17 @@ export function LiveRoom({ session: s, onExit }: { session: Session; onExit: (re
       <div className="live-body">
         <div className="live-main">
           {teacher && group
-            ? <Grid self={self} students={students} cams={s.cams!} nameOf={nameOf} onWord={(id, on) => run(() => word(id, on))} onExpel={(id) => setExpelling({ identity: id, name: nameOf(id) })}
+            ? <Grid self={self} students={students} cams={s.cams} nameOf={nameOf} onWord={(id, on) => run(() => word(id, on))} onExpel={(id) => setExpelling({ identity: id, name: nameOf(id) })}
               onWrite={(id) => { setTo({ identity: id, name: nameOf(id) }); setPanel('chat'); setUnread(0); }} />
             : <Stage who={teacher ? students[0] : teacherOf(stage)} mirror={mirror && !teacher} name={teacher ? nameOf(students[0]?.identity ?? '') : entry.teacher} teacher={teacher} />}
-          {!(teacher && group && students.length > 0) && <div className="live-self">{self}</div>}
+          {!(teacher && group && students.length > 0) && (teacher || entry.studentCameras) && <div className="live-self">{self}</div>}
           <div className="live-emojis">{emojis.map((e) => <span key={e.id}>{e.emoji}<small>{nameOf(e.from)}</small></span>)}</div>
         </div>
         {panel === 'chat' && <Chat lines={lines} nameOf={nameOf} teacher={teacher} group={group} to={to} onAll={() => setTo(undefined)} onSend={send} onClose={() => setPanel(undefined)} />}
         {panel === 'timer' && <TimerPanel running={!!roomState(stage).timer} onClose={() => setPanel(undefined)} onStart={(label, seconds) => run(() => api(`${base}/timer`, { label, seconds }, 'PUT'))} onStop={() => run(() => api(`${base}/timer`, undefined, 'DELETE'))} />}
       </div>
       <footer>
-        <Control icon={camOn ? 'camera' : 'cameraOff'} label={camOn ? 'Apagar cámara' : 'Prender cámara'} on={camOn} onClick={toggleCam} />
+        {(teacher || entry.studentCameras) && <Control icon={camOn ? 'camera' : 'cameraOff'} label={camOn ? 'Apagar cámara' : 'Prender cámara'} on={camOn} onClick={toggleCam} />}
         {mayTalk && <Control icon={micOn ? 'mic' : 'micOff'} label={micOn ? 'Apagar micrófono' : 'Prender micrófono'} on={micOn} onClick={toggleMic} />}
         {teacher && micOn && <Control icon="music" label={music ? 'Volver a filtrar el ruido' : 'Pasar música sin filtrar'} on={music} onClick={toggleMusic} />}
         {teacher && !!navigator.mediaDevices?.getDisplayMedia && <Control icon="screen" label={sharing ? 'Dejar de compartir' : 'Compartir pantalla o música'} on={sharing} onClick={share} />}
@@ -191,7 +191,7 @@ function Stage({ who, mirror, name, teacher }: { who?: RemoteParticipant; mirror
 
 /** Lo que mira el profesor, con su propia imagen al final. Solo se descargan las cámaras de la página a la vista. */
 function Grid({ self, students, cams, nameOf, onWord, onExpel, onWrite }: {
-  self: ReactNode; students: RemoteParticipant[]; cams: Room; nameOf: (id: string) => string; onWord: (id: string, on: boolean) => void; onExpel: (id: string) => void; onWrite: (id: string) => void;
+  self: ReactNode; students: RemoteParticipant[]; cams: Room | null; nameOf: (id: string) => string; onWord: (id: string, on: boolean) => void; onExpel: (id: string) => void; onWrite: (id: string) => void;
 }) {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(11);
@@ -214,7 +214,7 @@ function Grid({ self, students, cams, nameOf, onWord, onExpel, onWrite }: {
     <div className="live-grid-wrap">
       <ul className="live-grid" style={{ '--n': Math.ceil(Math.sqrt(shown.length + 1)) } as CSSProperties}>
         {shown.map((p) => {
-          const cam = picture(cams.remoteParticipants.get(p.identity));
+          const cam = picture(cams?.remoteParticipants.get(p.identity));
           const name = nameOf(p.identity);
           const word = !!p.permissions?.canPublish;
           const act = (f: () => void) => () => { setOpen(undefined); f(); };

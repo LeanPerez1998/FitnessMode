@@ -26,6 +26,10 @@ export interface Details {
   time: string;
   minutes: number;
   capacity: number | null;
+  /** Si no viene: al crear, sí; al editar, queda como estaba. */
+  studentCameras?: boolean;
+  /** Si no viene: al crear, no; al editar, queda como estaba. */
+  videoSaver?: boolean;
 }
 /** Qué hacer con los días en que el profesor no está disponible. Nunca se permite superponer dos clases. */
 export type OnConflict = 'FAIL' | 'FORCE' | 'SKIP';
@@ -91,7 +95,7 @@ export class AgendaService {
     const person = (u: { id: string; name: string | null; email: string }) => ({ id: u.id, name: u.name ?? (viewer.teacher ? 'Sin nombre' : u.email) });
     return rows.map((e: ListRow): EventDto => ({
       id: e.id, kind: e.kind, status: e.status, title: e.title, description: e.description, discipline: e.discipline, difficulty: e.difficulty, equipment: e.equipment,
-      service: e.service, host: person(e.host), startsAt: e.startsAt.toISOString(), endsAt: e.endsAt.toISOString(), capacity: e.capacity, ...counts(e.id), seriesId: e.seriesId,
+      service: e.service, host: person(e.host), startsAt: e.startsAt.toISOString(), endsAt: e.endsAt.toISOString(), capacity: e.capacity, studentCameras: e.studentCameras, videoSaver: e.videoSaver, ...counts(e.id), seriesId: e.seriesId,
       company: e.company, contact: e.contact && { id: e.contact.id, name: e.contact.name }, participant: e.bookings[0] ? person(e.bookings[0].user) : null,
       replacement: e.replacementReason === null ? null : { reason: e.replacementReason, offers: offers.filter((u) => e.offers.includes(u.id)).map(person) },
       outcome: e.outcome, canceledReason: e.canceledReason,
@@ -223,6 +227,7 @@ export class AgendaService {
       const data = {
         kind, serviceId: service?.id ?? null, hostId: input.hostId, discipline: input.discipline, title: input.title ?? service?.name ?? 'Llamada', description: input.description,
         difficulty: input.difficulty, equipment: input.equipment, capacity: kind === 'CLASS' ? input.capacity ?? service?.capacity ?? 20 : 1,
+        studentCameras: input.studentCameras ?? true, videoSaver: input.videoSaver ?? false,
         status: viewer.teacher ? 'REQUESTED' as const : 'SCHEDULED' as const, companyId: kind === 'CLASS' && !viewer.teacher ? input.companyId : null,
         contactId: kind === 'CALL' ? input.contactId : null, createdAt: this.clock.now(),
       };
@@ -304,6 +309,7 @@ export class AgendaService {
         await tx.event.update({
           where: { id: e.id }, data: {
             title, description: input.description, discipline: input.discipline, difficulty: input.difficulty, equipment: input.equipment, capacity, hostId: input.hostId, startsAt, endsAt,
+            studentCameras: input.studentCameras ?? e.studentCameras, videoSaver: input.videoSaver ?? e.videoSaver,
             ...(+startsAt !== +e.startsAt && { movedAt: this.clock.now() }), ...(changedHost && { replacementReason: null, offers: [] }),
           },
         });

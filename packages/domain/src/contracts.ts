@@ -297,6 +297,10 @@ export interface EventDto {
   startsAt: string;
   endsAt: string;
   capacity: number;
+  /** Clase en vivo: los alumnos pueden prender la cámara. */
+  studentCameras: boolean;
+  /** Clase en vivo: el profesor transmite en calidad baja para gastar menos datos. */
+  videoSaver: boolean;
   booked: number;
   waiting: number;
   seriesId: string | null;
@@ -418,13 +422,17 @@ export interface LiveDto {
   /** Hora del servidor, para que el temporizador no dependa del reloj del teléfono. */
   now: string;
   state: 'EARLY' | 'OPEN' | 'ENDED';
+  /** El alumno puede prender la cámara. En sesiones de a dos, siempre. */
+  studentCameras: boolean;
+  /** El profesor transmite en calidad baja. */
+  videoSaver: boolean;
 }
 export interface LiveEntryDto extends LiveDto {
   url: string;
   identity: string;
   /** Permiso para la sala donde publica el profesor. */
   stage: string;
-  /** Permiso para la sala de cámaras de alumnos. null en sesiones de a dos. */
+  /** Permiso para la sala de cámaras de alumnos. null en sesiones de a dos y en clases sin cámaras de alumnos. */
   cams: string | null;
 }
 export interface LivePersonDto { identity: string; name: string }

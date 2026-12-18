@@ -113,6 +113,36 @@ describe.skipIf(!process.env.LIVEKIT_URL && !process.env.CI)('clases en vivo', (
   });
   afterEach(async () => { await Promise.all(peers.map((p) => p.leave())); peers = []; });
 
+  it('una clase sin cámaras de alumnos no da permiso para la sala de cámaras, y editar sin mandar las opciones las deja como estaban', async () => {
+    const id = await newClass({ studentCameras: false, videoSaver: true });
+    const ana = await student('ana');
+    await ana.c.post(`/api/agenda/${id}`).expect(200);
+    await admin.put(`/api/admin/agenda/${id}`).send({ hostId: teacherId, day: '2026-12-18', time: '19:00', minutes: 45, capacity: 12 }).expect(204);
+    expect(await t.db.event.findUniqueOrThrow({ where: { id } })).toMatchObject({ capacity: 12, studentCameras: false, videoSaver: true });
+    const list = (await admin.get('/api/admin/agenda?from=2026-12-18&to=2026-12-18').expect(200)).body as { id: string; studentCameras: boolean; videoSaver: boolean }[];
+    expect(list.find((e) => e.id === id)).toMatchObject({ studentCameras: false, videoSaver: true });
+
+    t.at('2026-12-18T22:01:00Z');
+    expect(await enter(ana.c, id)).toMatchObject({ studentCameras: false, videoSaver: true, cams: null });
+    expect(await enter(teacher, id)).toMatchObject({ videoSaver: true, cams: null });
+    expect((await join(ana.c, id)).cams).toBeNull();
+
+    // Con cámaras, como siempre.
+    const other = await newClass({ time: '20:00' });
+    await ana.c.post(`/api/agenda/${other}`).expect(200);
+    t.at('2026-12-18T23:01:00Z');
+    const entry = await enter(ana.c, other);
+    expect(entry).toMatchObject({ studentCameras: true, videoSaver: false });
+    expect(entry.cams).toBeTruthy();
+  });
+
+  it('en una sesión de a dos el alumno siempre puede usar la cámara', async () => {
+    const { id: userId, c } = await student('dani');
+    const id = (await admin.post('/api/admin/agenda').send({ kind: 'ONE_ON_ONE', serviceId: personal, hostId: teacherId, userId, day: '2026-12-18', time: '19:00', minutes: 45, studentCameras: false }).expect(201)).body.id as string;
+    t.at('2026-12-18T22:01:00Z');
+    expect(await enter(c, id)).toMatchObject({ studentCameras: true, cams: null });
+  });
+
   it('el profesor ve a todos; cada alumno recibe solo al profesor, aunque intente pedir otra cámara', async () => {
     const { id, people } = await started('ana', 'beto', 'caro2');
     const profe = await join(teacher, id);

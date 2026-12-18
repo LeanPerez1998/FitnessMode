@@ -548,6 +548,9 @@ model Event {
   startsAt          DateTime    @db.Timestamptz
   endsAt            DateTime    @db.Timestamptz
   capacity          Int
+  // Clase en vivo: si los alumnos pueden prender la cámara (la ve solo el profesor) y si el profesor transmite en calidad baja para gastar menos datos.
+  studentCameras    Boolean     @default(true)
+  videoSaver        Boolean     @default(false)
   seriesId          String?     @db.Uuid
   companyId         String?     @db.Uuid
   contactId         String?     @db.Uuid

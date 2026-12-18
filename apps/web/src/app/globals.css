@@ -173,6 +173,8 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap:
 .slots button { min-height: 44px; border: 1px solid var(--line-strong); border-radius: 16px; background: var(--surface); cursor: pointer; font-weight: 500; }
 .slots button[aria-pressed=true] { background: var(--solid); color: var(--on-solid); }
 .week-days { display: flex; gap: 8px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+fieldset.plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset.plain legend { font-weight: 600; padding: 0; margin-bottom: 4px; }
 .week-days legend { font-weight: 500; font-size: .875rem; padding: 0; margin-bottom: 6px; }
 .week-days button { width: 44px; height: 44px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--surface); cursor: pointer; }
 .week-days button[aria-pressed=true] { background: var(--solid); color: var(--on-solid); }
