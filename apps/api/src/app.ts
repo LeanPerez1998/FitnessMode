@@ -25,6 +25,9 @@ import { CatalogController, ContactsController, DashboardController, PaymentsCon
 import { TeachersService } from './teachers.service.js';
 import { TeamService } from './team.service.js';
 import { UsersService } from './users.service.js';
+import { LocalVideoStore, VideoStore } from './video-store.js';
+import { AdminVideosController, LibraryController, TeacherVideosController, VideoFilesController } from './videos.controller.js';
+import { VideosService } from './videos.service.js';
 
 @Controller()
 class SystemController {
@@ -46,12 +49,13 @@ class SystemController {
 
 @Module({
   controllers: [SystemController, AuthController, AdminController, CompanyController, DashboardController, UsersController, PaymentsController, CatalogController, ContactsController, TeamController,
-    AgendaController, TeachersController, SettingsController, TeacherController, StudentAgendaController, LiveController],
+    AgendaController, TeachersController, SettingsController, TeacherController, StudentAgendaController, LiveController,
+    AdminVideosController, TeacherVideosController, LibraryController, VideoFilesController],
   providers: [
     { provide: CONFIG, useFactory: () => loadConfig() },
     { provide: APP_GUARD, useClass: AuthGuard },
     Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService, PlansService, UsersService, CatalogService, ContactsService, TeamService, DashboardService,
-    BookingsService, AgendaService, TeachersService, LiveService,
+    BookingsService, AgendaService, TeachersService, LiveService, VideosService, LocalVideoStore, { provide: VideoStore, useExisting: LocalVideoStore },
   ],
 })
 export class AppModule {}

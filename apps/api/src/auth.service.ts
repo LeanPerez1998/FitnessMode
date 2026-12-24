@@ -13,6 +13,7 @@ import type { Prisma, TokenPurpose } from './generated/client.js';
 import { fail } from './http.js';
 import { Mailer, type Mail } from './mail.js';
 import { PlansService } from './plans.service.js';
+import { VideoStore } from './video-store.js';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -47,6 +48,7 @@ export class AuthService {
     private readonly mailer: Mailer,
     private readonly clock: Clock,
     private readonly plans: PlansService,
+    private readonly videos: VideoStore,
     @Inject(CONFIG) private readonly config: Config,
   ) {
     this.jwtKey = deriveKey(config.APP_SECRET, 'jwt');
@@ -333,7 +335,7 @@ export class AuthService {
     return {
       id: auth.userId, email: auth.email, name: auth.name, roles: auth.roles, companyAdminOf: auth.company, permissions, mfa: auth.mfa,
       access: { active: byCompany || !!own, companyName: assignment?.company.name ?? null, planName: byCompany ? contract.planName : own?.name ?? null },
-      plans, timeZone: this.config.TIME_ZONE, live: !!(this.config.LIVEKIT_URL && this.config.LIVEKIT_API_KEY && this.config.LIVEKIT_API_SECRET),
+      plans, timeZone: this.config.TIME_ZONE, live: !!(this.config.LIVEKIT_URL && this.config.LIVEKIT_API_KEY && this.config.LIVEKIT_API_SECRET), videos: this.videos.enabled,
     };
   }
 

@@ -2,7 +2,7 @@
 export const ROLES = ['STUDENT', 'COMPANY_ADMIN', 'TEACHER', 'ADMIN', 'SUPPORT'] as const;
 export type Role = (typeof ROLES)[number];
 
-export const MODULES = ['USERS', 'AGENDA', 'CONTACTS', 'CATALOG', 'PAYMENTS', 'COMPANIES', 'SETTINGS', 'AUDIT'] as const;
+export const MODULES = ['USERS', 'AGENDA', 'VIDEOS', 'CONTACTS', 'CATALOG', 'PAYMENTS', 'COMPANIES', 'SETTINGS', 'AUDIT'] as const;
 export type Module = (typeof MODULES)[number];
 
 /** De menor a mayor: cada nivel incluye a los anteriores (RF-121). */
@@ -24,6 +24,8 @@ export interface Me {
   timeZone: string;
   /** Las clases en vivo están activadas. */
   live: boolean;
+  /** Hay dónde guardar videos pregrabados. */
+  videos: boolean;
 }
 
 export interface SummaryDto {
@@ -267,6 +269,7 @@ export interface DashboardDto {
   contacts: { fresh: number; due: { id: string; name: string; nextAction: string | null; nextActionOn: string }[] } | null;
   companies: { expiring: { id: string; name: string; endsOn: string }[] } | null;
   agenda: { today: EventDto[]; toReview: EventDto[] } | null;
+  videos: { toReview: number } | null;
 }
 
 // --- Agenda ---
@@ -440,3 +443,68 @@ export type LiveMessage =
   | { type: 'chat'; from: string; text: string; private: boolean }
   | { type: 'reaction'; from: string; emoji: string };
 export interface LiveRoomState { timer: { label: string | null; seconds: number; endsAt: string } | null }
+
+// --- Videos pregrabados ---
+
+/**
+ * UPLOADING: falta que llegue el archivo. DRAFT: listo para completar. REVIEW: un profesor pidió publicarlo.
+ * REJECTED: volvió al profesor con un comentario. ARCHIVED: se retiró de la biblioteca.
+ */
+export const VIDEO_STATUSES = ['REVIEW', 'UPLOADING', 'DRAFT', 'PUBLISHED', 'REJECTED', 'ARCHIVED'] as const;
+export type VideoStatus = (typeof VIDEO_STATUSES)[number];
+export const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
+export const VIDEO_MAX_BYTES = 10 * 1024 ** 3;
+/** Desde qué parte del video se da por completado. */
+export const VIDEO_DONE = 0.9;
+
+export interface VideoDto {
+  id: string;
+  status: VideoStatus;
+  title: string;
+  description: string | null;
+  discipline: string | null;
+  difficulty: Difficulty;
+  equipment: string | null;
+  /** null: es del equipo, sin un profesor a cargo. */
+  teacher: Person | null;
+  /** Bibliotecas que lo incluyen: lo ve quien tenga alguna en su plan. */
+  services: Person[];
+  fileName: string;
+  size: number;
+  /** null si el navegador que lo subió no pudo leerlo. */
+  seconds: number | null;
+  poster: string | null;
+  rejection: string | null;
+  createdAt: string;
+  publishedAt: string | null;
+  /** Personas que lo empezaron a ver. */
+  viewers: number;
+}
+export interface VideosPageDto { items: VideoDto[]; total: number; counts: Record<VideoStatus, number> }
+export interface VideoOptionsDto { services: Person[]; teachers: Person[] }
+
+/** A dónde mandar el archivo, desde qué byte seguir y de a cuánto. */
+export interface VideoUploadDto { url: string; offset: number; chunk: number }
+export interface VideoPlaybackDto { url: string; expiresAt: string }
+
+export interface LibraryItemDto {
+  id: string;
+  title: string;
+  discipline: string | null;
+  difficulty: Difficulty;
+  teacher: string | null;
+  seconds: number | null;
+  poster: string | null;
+  publishedAt: string;
+  favorite: boolean;
+  completed: boolean;
+  /** Segundo en el que quedó. 0: sin empezar, o para verlo de nuevo. */
+  position: number;
+  watchedAt: string | null;
+}
+export interface LibraryDto {
+  /** El plan incluye alguna biblioteca. */
+  included: boolean;
+  items: LibraryItemDto[];
+}
+export interface LibraryVideoDto extends LibraryItemDto { description: string | null; equipment: string | null; playback: VideoPlaybackDto }

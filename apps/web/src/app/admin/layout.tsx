@@ -15,6 +15,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         { href: '/admin/usuarios', label: 'Usuarios', icon: 'users', show: sees(me, 'USERS') },
         { href: '/admin/contactos', label: 'Contactos', icon: 'contacts', show: sees(me, 'CONTACTS') },
         { href: '/admin/profesores', label: 'Profesores', icon: 'teacher', show: sees(me, 'AGENDA') },
+        { href: '/admin/videos', label: 'Videos', icon: 'video', show: me.videos && sees(me, 'VIDEOS') },
         { href: '/admin/pagos', label: 'Pagos', icon: 'payments', show: sees(me, 'PAYMENTS') },
         { href: '/admin/paquetes', label: 'Paquetes', icon: 'packages', show: sees(me, 'CATALOG') },
         { href: '/admin/empresas', label: 'Empresas', icon: 'company', show: sees(me, 'COMPANIES') },

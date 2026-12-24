@@ -1,4 +1,4 @@
-import type { BookingStatus, ContactSource, ContactStage, Difficulty, EventKind, EventStatus, Level, Module, NoteDto, PaymentMethod, PlanDto, Role, ServiceKind, UserFilter, UserStatus, Visibility } from '@fm/domain';
+import type { BookingStatus, ContactSource, ContactStage, Difficulty, EventKind, EventStatus, Level, Module, NoteDto, PaymentMethod, PlanDto, Role, ServiceKind, UserFilter, UserStatus, VideoStatus, Visibility } from '@fm/domain';
 
 export type Tone = 'success' | 'warning' | 'error' | 'info' | 'neutral';
 
@@ -26,7 +26,7 @@ export const STAGE: Record<ContactStage, string> = { NEW: 'Nuevo', CONTACTED: 'C
 export const NOTE_KIND: Record<NoteDto['kind'], string> = { NOTE: 'Nota', CALL: 'Llamada', MESSAGE: 'Mensaje' };
 export const ROLE: Record<Role, string> = { ADMIN: 'Administrador', SUPPORT: 'Soporte', STUDENT: 'Alumno', COMPANY_ADMIN: 'Administrador de empresa', TEACHER: 'Profesor' };
 export const MODULE: Record<Module, string> = {
-  USERS: 'Usuarios', AGENDA: 'Agenda y profesores', CONTACTS: 'Contactos', CATALOG: 'Servicios y paquetes', PAYMENTS: 'Pagos', COMPANIES: 'Empresas', SETTINGS: 'Configuración', AUDIT: 'Auditoría',
+  USERS: 'Usuarios', AGENDA: 'Agenda y profesores', VIDEOS: 'Videos', CONTACTS: 'Contactos', CATALOG: 'Servicios y paquetes', PAYMENTS: 'Pagos', COMPANIES: 'Empresas', SETTINGS: 'Configuración', AUDIT: 'Auditoría',
 };
 export const LEVEL: Record<Level, string> = { NONE: 'Sin acceso', VIEW: 'Ver', EDIT: 'Ver y editar', APPROVE: 'Todo' };
 export const EVENT_KIND: Record<EventKind, string> = { CLASS: 'Clase', ONE_ON_ONE: 'Sesión 1:1', CALL: 'Llamada' };
@@ -38,3 +38,8 @@ export const BOOKING: Record<BookingStatus, { label: string; tone: Tone }> = {
   BOOKED: { label: 'Anotado', tone: 'success' }, WAITING: { label: 'En espera', tone: 'warning' }, CANCELED: { label: 'Cancelada', tone: 'neutral' },
 };
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+export const VIDEO_STATUS: Record<VideoStatus, { label: string; plural: string; tone: Tone }> = {
+  REVIEW: { label: 'Por revisar', plural: 'Por revisar', tone: 'warning' }, UPLOADING: { label: 'Carga sin terminar', plural: 'Sin terminar', tone: 'neutral' },
+  DRAFT: { label: 'Borrador', plural: 'Borradores', tone: 'info' }, PUBLISHED: { label: 'Publicado', plural: 'Publicados', tone: 'success' },
+  REJECTED: { label: 'Necesita cambios', plural: 'Con cambios pedidos', tone: 'error' }, ARCHIVED: { label: 'Retirado', plural: 'Retirados', tone: 'neutral' },
+};

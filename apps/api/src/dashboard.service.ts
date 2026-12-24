@@ -18,12 +18,13 @@ export class DashboardService {
     const today = this.plans.today();
     const weekday = (asDate(today).getUTCDay() + 6) % 7; // La semana empieza el lunes.
     const from = range === 'today' ? today : range === 'week' ? addDays(today, -weekday) : `${today.slice(0, 7)}-01`;
-    const [income, users, contacts, companies, agenda] = await Promise.all([
+    const [income, users, contacts, companies, agenda, videos] = await Promise.all([
       can('PAYMENTS') ? this.income(from) : null, can('USERS') ? this.users(today) : null,
       can('CONTACTS') ? this.contacts(today) : null, can('COMPANIES') ? this.companies(today) : null,
       can('AGENDA') ? this.agenda.dashboard({ userId: auth.userId, teacher: false }) : null,
+      can('VIDEOS') ? this.db.video.count({ where: { status: 'REVIEW' } }).then((toReview) => ({ toReview })) : null,
     ]);
-    return { income, users, contacts, companies, agenda };
+    return { income, users, contacts, companies, agenda, videos };
   }
 
   private async income(from: string) {

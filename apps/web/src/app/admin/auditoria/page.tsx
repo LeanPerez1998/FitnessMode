@@ -18,6 +18,7 @@ const ACTIONS: Record<string, string> = {
   'company.plan_changed': 'Cambió el paquete de una empresa', 'event.created': 'Agendó', 'event.requested': 'Propuso una clase', 'event.updated': 'Cambió una clase', 'event.canceled': 'Canceló', 'event.approved': 'Confirmó',
   'event.replacement_asked': 'Pidió un reemplazo', 'event.message_sent': 'Escribió a los inscriptos', 'event.result': 'Cargó el resultado', 'booking.created': 'Anotó a alguien en una clase', 'booking.removed': 'Sacó a alguien de una clase',
   'teacher.created': 'Sumó un profesor', 'teacher.updated': 'Editó un profesor', 'settings.updated': 'Cambió los ajustes',
+  'video.updated': 'Editó un video', 'video.submitted': 'Mandó un video a revisión', 'video.published': 'Publicó un video', 'video.rejected': 'Pidió cambios en un video', 'video.archived': 'Retiró un video', 'video.deleted': 'Borró un video',
   'contact.created': 'Agregó un contacto', 'contact.updated': 'Editó un contacto', 'contact.moved': 'Movió un contacto de etapa', 'contact.converted': 'Convirtió un contacto en cliente',
 };
 const FACTS: Record<string, string> = {
@@ -26,7 +27,7 @@ const FACTS: Record<string, string> = {
   pricePerLicense: 'precio por licencia', currency: 'moneda', autoRenew: 'renovación automática', billingEmail: 'facturación', paymentTerms: 'condiciones de pago', country: 'país',
   phone: 'teléfono', status: 'estado', source: 'tipo', credits: 'créditos', service: 'servicio', amount: 'monto', method: 'método', paidOn: 'fecha del pago', reference: 'referencia',
   kind: 'tipo', durationMin: 'minutos', capacity: 'cupo', active: 'activo', includes: 'incluye', validityDays: 'días de vigencia', visibility: 'visibilidad', base: 'es plan base',
-  startsAt: 'horario', eventKind: 'tipo', dates: 'fechas', until: 'hasta', host: 'a cargo de', outcome: 'resultado', message: 'mensaje', recipients: 'destinatarios', disciplines: 'disciplinas',
+  discipline: 'disciplina', startsAt: 'horario', eventKind: 'tipo', dates: 'fechas', until: 'hasta', host: 'a cargo de', outcome: 'resultado', message: 'mensaje', recipients: 'destinatarios', disciplines: 'disciplinas',
   cancelHours: 'horas para cancelar sin costo', autoConfirmRequests: 'confirmación automática', validFrom: 'rige desde', UYU: 'UYU', USD: 'USD', contactSource: 'origen', stage: 'etapa', interest: 'interés', nextAction: 'próxima acción', rows: 'filas', ...MODULE,
 };
 /** Cómo se lee cada código según el dato en el que aparece. */
@@ -34,7 +35,7 @@ const CODES: Record<string, Record<string, string>> = {
   role: ROLE, status: USER_STATUS, source: { PAYMENT: 'pago', COURTESY: 'cortesía' }, method: METHOD, kind: KIND, eventKind: EVENT_KIND, outcome: { DONE: 'se hizo', NO_SHOW: 'no se presentó' }, contactSource: SOURCE, stage: STAGE,
   visibility: Object.fromEntries(Object.entries(VISIBILITY).map(([k, v]) => [k, v.label])), ...Object.fromEntries(Object.keys(MODULE).map((m) => [m, LEVEL])),
 };
-const ENTITIES = { '': 'Todo', Company: 'Empresas', Assignment: 'Licencias', User: 'Usuarios', Payment: 'Pagos', Package: 'Paquetes', Service: 'Servicios', Contact: 'Contactos', Event: 'Agenda', Setting: 'Ajustes', Role: 'Permisos' };
+const ENTITIES = { '': 'Todo', Company: 'Empresas', Assignment: 'Licencias', User: 'Usuarios', Payment: 'Pagos', Package: 'Paquetes', Service: 'Servicios', Contact: 'Contactos', Event: 'Agenda', Video: 'Videos', Setting: 'Ajustes', Role: 'Permisos' };
 
 const value = (k: string, v: unknown) => CODES[k]?.[String(v)] ?? (v === true ? 'sí' : v === false ? 'no' : typeof v === 'string' && /^\d{4}-\d\d-\d\dT/.test(v) ? dateTime(v)
   : typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? shortDate(v) : String(v));

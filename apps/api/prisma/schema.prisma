@@ -66,6 +66,8 @@ model User {
   teacher           Teacher?
   hosted            Event[]
   bookings          Booking[]
+  videosUploaded    Video[]
+  videoViews        VideoView[]
 }
 
 model UserRole {
@@ -288,6 +290,7 @@ model Service {
   contracts   ContractItem[]
   teachers    TeacherService[]
   events      Event[]
+  videos      Video[]
 }
 
 model Package {
@@ -498,6 +501,7 @@ model Teacher {
   services     TeacherService[]
   availability Availability[]
   timeOff      TimeOff[]
+  videos       Video[]
 }
 
 model TeacherService {
@@ -606,4 +610,66 @@ model Booking {
   @@index([userId, status])
   @@index([planItemId])
   @@index([assignmentId])
+}
+
+enum VideoStatus {
+  UPLOADING
+  DRAFT
+  REVIEW
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+// Clase pregrabada. El archivo está en el proveedor de video; assetId es su nombre ahí.
+model Video {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  status       VideoStatus  @default(UPLOADING)
+  title        String
+  description  String?
+  discipline   String?
+  difficulty   Difficulty   @default(ALL)
+  equipment    String?
+  teacherId    String?      @db.Uuid
+  uploadedById String       @db.Uuid
+  assetId      String       @unique
+  fileName     String
+  contentType  String
+  size         BigInt
+  seconds      Int?
+  rejection    String?
+  createdAt    DateTime     @db.Timestamptz
+  publishedAt  DateTime?    @db.Timestamptz
+  teacher      Teacher?     @relation(fields: [teacherId], references: [userId], onDelete: Restrict)
+  uploadedBy   User         @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  // Bibliotecas (servicios on-demand) que lo incluyen.
+  services     Service[]
+  poster       VideoPoster?
+  views        VideoView[]
+
+  @@index([status, publishedAt])
+  @@index([teacherId])
+  @@index([uploadedById])
+}
+
+// Aparte, para no traer las imágenes en cada listado.
+model VideoPoster {
+  videoId String @id @db.Uuid
+  data    Bytes
+  video   Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+}
+
+// Lo que cada persona hizo con un video. watchedAt null: solo lo guardó en favoritos.
+model VideoView {
+  userId      String    @db.Uuid
+  videoId     String    @db.Uuid
+  position    Int       @default(0)
+  watchedAt   DateTime? @db.Timestamptz
+  completedAt DateTime? @db.Timestamptz
+  favorite    Boolean   @default(false)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video       Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([userId, videoId])
+  @@index([videoId])
 }

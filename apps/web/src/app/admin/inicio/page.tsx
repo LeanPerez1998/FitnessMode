@@ -21,6 +21,7 @@ export default function Dashboard() {
     todo.push(['Invitaciones y cuentas sin activar', '/admin/usuarios?estado=PENDING', data.users.pending, 'info']);
   }
   if (data?.contacts) todo.push(['Contactos nuevos sin responder', '/admin/contactos', data.contacts.fresh, 'success']);
+  if (data?.videos) todo.push(['Videos de profesores por revisar', '/admin/videos?estado=REVIEW', data.videos.toReview, 'warning']);
   for (const e of data?.agenda?.toReview ?? []) review.push(e);
   const pending = todo.filter(([, , n]) => n > 0);
   const empty = data && !pending.length && !review.length && !data.contacts?.due.length && !data.companies?.expiring.length;

@@ -1,6 +1,6 @@
 # FitnessMode: plan de desarrollo
 
-Versión 0.8 · 17/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas y desplegadas en Vercel con la base en Supabase, como entorno de pruebas. Entrega 4A construida y probada en local; en línea queda apagada hasta cargar las claves de LiveKit Cloud
+Versión 0.9 · 22/12/2026 · Stack aprobado por Jorge. Entregas 0 a 3 construidas y desplegadas en Vercel con la base en Supabase, como entorno de pruebas. Entrega 4A construida y probada en local; en línea queda apagada hasta cargar las claves de LiveKit Cloud. Primera parte de la entrega 6 (videos) construida en local, con un proveedor simulado
 
 El producto se llama **FitnessMode** (corregido por Jorge el 16/12/2026). El paquete original y sus mockups en `fitnesszone-handoff/` conservan el nombre anterior.
 
@@ -26,7 +26,7 @@ TypeScript en todo el proyecto, para compartir tipos y reglas entre backend y we
 | App móvil, más adelante | React Native con Expo, sobre la misma API | Solo si la PWA funciona bien |
 | Tareas programadas | Vercel Cron o pg_cron de Supabase | En Vercel no hay procesos permanentes; se elige en la entrega 4B, con los recordatorios |
 | En vivo | LiveKit | Validar con una prueba de 100 alumnos antes de comprometerse |
-| On-demand | Mux o Cloudflare Stream | Se elige en la entrega 6, comparando costos |
+| On-demand | Mux o Cloudflare Stream | Sin elegir (Jorge, 22/12/2026: decidir más adelante). Costos en la entrega 6 |
 | Pagos web | Mercado Pago o dLocal | Depende del mercado objetivo |
 | Hosting, más adelante | Vercel (web y API), Supabase (PostgreSQL) y GitHub (código) | Hecho: repo público `LeanPerez1998/FitnessMode`, equipo `fitness-mode` en Vercel (proyectos `fitnessmode-web` y `fitnessmode-api`) y proyecto FitnessMode en Supabase. El plan gratuito de Vercel es para uso no comercial: verificar antes del lanzamiento |
 
@@ -72,7 +72,7 @@ Efectos sobre los requerimientos:
 | 4A | **Clases en vivo grupales con cámara** | XL | **Construida en local.** Faltan LiveKit Cloud y las pruebas con teléfonos reales y con 100 alumnos |
 | 4B | PWA del alumno (**piloto**) | L | 3 y 4A |
 | 5 | Pagos online y Modo Personalizado | L | 2, y elegir pasarela |
-| 6 | Videos on-demand | L | 4A y 4B |
+| 6 | Videos on-demand | L | **Primera parte construida en local.** Falta elegir el proveedor de video; grabar las clases depende de 4A |
 | 7 | Crecimiento, incluida la app móvil si la PWA funciona | XL | Resultados del piloto |
 
 ### Entrega 0. Base técnica
@@ -195,7 +195,7 @@ Estimación sin medir: una clase de 45 minutos con 20 alumnos usa entre 1.000 y 
 
 ### Entrega 4B. PWA del alumno (piloto)
 
-- Onboarding, Inicio, Agenda y Perfil según los mockups. La pestaña Biblioteca queda oculta hasta la entrega 6.
+- Onboarding, Inicio, Agenda y Perfil según los mockups. La pestaña Videos ya existe; se oculta sola mientras no haya proveedor de video.
 - Entrar a la clase desde la reserva.
 - Push y email: recordatorios de 24 h y 15 min, y clase cancelada.
 - Aptitud física, términos, eliminar cuenta y descargar datos (RF-09, RF-10).
@@ -211,6 +211,26 @@ Estimación sin medir: una clase de 45 minutos con 20 alumnos usa entre 1.000 y 
 ### Entrega 6. Videos on-demand
 
 Subida reanudable, procesamiento, cola de aprobación, reproductor con URLs firmadas, programas y grabación de clases en vivo (RF-21, RF-23 a RF-26, RF-48 a RF-56, RF-105 a RF-109).
+
+**Primera parte, construida:** subida por el equipo y los profesores, revisión, biblioteca del alumno y reproductor que retoma donde quedó. Funciona solo en desarrollo, con los archivos en la computadora. En línea queda apagada hasta elegir proveedor.
+
+**Cómo quedó (para confirmar):**
+
+- **Quién lo ve:** cada video va en una o más bibliotecas (servicios de tipo on-demand). Lo ve quien tenga una de ellas en su plan o en el de su empresa. Si pierde el plan mientras mira, el reproductor se corta.
+- **Revisión:** el profesor sube y envía a revisión; un administrador publica o rechaza con motivo, y el profesor recibe un mail. Soporte puede subir y editar, pero no publicar.
+- **Completado:** se marca solo al ver el 90%; el alumno también lo puede marcar o desmarcar.
+- **Archivos:** MP4, MOV o WebM. La portada y la duración las saca el navegador de quien sube.
+
+**Costo del proveedor** (precios publicados a diciembre de 2026, en dólares). Ejemplo: 100 videos de 40 minutos y 20.000 minutos vistos por mes.
+
+| Proveedor | Guardar | Ver | Ejemplo por mes |
+|---|---|---|---|
+| Mux | 0,003 por minuto en 1080p | 100.000 minutos gratis; después 0,001 por minuto | Unos 12, que cubre su crédito mensual de 20 |
+| Cloudflare Stream | 5 cada 1.000 minutos | 1 cada 1.000 minutos | Unos 40 |
+
+**Propuesta: Mux**, por costo.
+
+**Falta:** elegir proveedor y conectarlo, incluido el estado "procesando"; calidad adaptable; programas y series; valoraciones; destacados y publicación programada; convertir clases en vivo en videos; probar con un video real de iPhone.
 
 ### Entrega 7. Crecimiento
 
@@ -263,6 +283,7 @@ Notificaciones segmentadas, reportes, liquidación a profesores, facturación y 
 | Dividir la clase en salas chicas | Entrega 4A | No incluirlo |
 | Compra in-app | App móvil | La PWA cobra por web |
 | Mercado y pasarela | Entrega 5 | Uruguay primero |
+| Proveedor de video on-demand | Videos en línea | Mux |
 | P-05 a P-07, Modo Personalizado | Entrega 5 | Sin propuesta: es una definición de producto |
 | Archivo vectorial del logo (SVG, AI o PDF) | Lanzamiento público | El isotipo se redibujó a partir de una imagen; conviene reemplazarlo por el original |
 | Textos legales (términos y privacidad) | Cualquier usuario real | Los tiene que dar Jorge o un abogado; hoy se pide aceptarlos, pero el texto no existe |

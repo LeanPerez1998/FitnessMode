@@ -12,6 +12,7 @@ export const StudentShell = ({ children }: { children: ReactNode }) => (
   <Shell allow={() => true} nav={(me) => (me.roles.includes('STUDENT') ? [
     { href: '/inicio', label: 'Inicio', icon: 'home', show: true },
     { href: '/agenda', label: 'Agenda', icon: 'calendar', show: true },
+    { href: '/biblioteca', label: 'Videos', icon: 'video', show: me.videos },
     { href: '/profesor/agenda', label: 'Dar clases', icon: 'teacher', show: me.roles.includes('TEACHER') },
   ] : [])}>{children}</Shell>
 );
