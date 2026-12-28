@@ -1,12 +1,12 @@
 'use client';
-import type { LibraryVideoDto } from '@fm/domain';
+import type { LibraryDto, LibraryVideoDto } from '@fm/domain';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { duration } from '@/components/library';
+import { useParams, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { duration, programProgress, videoHref } from '@/components/library';
 import { StudentShell } from '@/components/student';
 import { Button, Icon, Notice, Pill, Select } from '@/components/ui';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, useApi } from '@/lib/api';
 import { DIFFICULTY } from '@/lib/labels';
 
 const SPEEDS = [['0.75', '0,75×'], ['1', 'Normal'], ['1.25', '1,25×'], ['1.5', '1,5×']];
@@ -14,10 +14,11 @@ const EVERY = 10_000;
 
 export default function VideoPage() {
   const { id } = useParams<{ id: string }>();
-  return <StudentShell><Watch key={id} id={id} /></StudentShell>;
+  const program = useSearchParams().get('programa');
+  return <StudentShell><Watch key={id} id={id} program={program} /></StudentShell>;
 }
 
-function Watch({ id }: { id: string }) {
+function Watch({ id, program }: { id: string; program: string | null }) {
   // Sin caché: el enlace vence, y al volver a la pestaña no tiene que recargarse el video.
   const [video, setVideo] = useState<LibraryVideoDto>();
   const [error, setError] = useState<string>();
@@ -25,14 +26,31 @@ function Watch({ id }: { id: string }) {
   useEffect(() => { void load(); }, [load]);
   return (
     <div className="stack">
-      <Link href="/biblioteca">Volver a los videos</Link>
+      {program ? <Link href={`/biblioteca/programa/${program}`}>Volver al programa</Link> : <Link href="/biblioteca">Volver a los videos</Link>}
       {error && <><Notice>{error}</Notice><div><Button kind="secondary" onClick={load}>Probar de nuevo</Button></div></>}
-      {video && !error && <Player video={video} onBlocked={setError} />}
+      {video && !error && <Player video={video} onBlocked={setError} next={program && <Next id={id} program={program} />} />}
     </div>
   );
 }
 
-function Player({ video: v, onBlocked }: { video: LibraryVideoDto; onBlocked: (reason: string) => void }) {
+/** Qué sigue en el programa desde el que se abrió. */
+function Next({ id, program }: { id: string; program: string }) {
+  const { data } = useApi<LibraryDto>('/library');
+  const p = data?.programs.find((x) => x.id === program);
+  if (!p) return null;
+  const { videos } = programProgress(p, data!.items);
+  const at = videos.findIndex((v) => v.id === id);
+  if (at < 0) return null;
+  const [video, next] = [videos[at]!, videos[at + 1]];
+  return (
+    <section className="card row between">
+      <div><strong style={{ fontWeight: 600 }}>{p.title}</strong><p className="muted">{[video.week && `Semana ${video.week}`, `Video ${at + 1} de ${videos.length}`].filter(Boolean).join(' · ')}</p></div>
+      {next ? <Link className="btn secondary" href={videoHref(next.id, program)}>Siguiente: {next.title}</Link> : <span>Es el último video.</span>}
+    </section>
+  );
+}
+
+function Player({ video: v, onBlocked, next }: { video: LibraryVideoDto; onBlocked: (reason: string) => void; next: ReactNode }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [src, setSrc] = useState(v.playback.url);
   const [state, setState] = useState({ completed: v.completed, favorite: v.favorite });
@@ -91,6 +109,7 @@ function Player({ video: v, onBlocked }: { video: LibraryVideoDto; onBlocked: (r
         <Button kind="secondary" onClick={() => toggle('completed')}>{state.completed ? 'Marcar como no completado' : 'Marcar como completado'}</Button>
         <div style={{ width: 140 }}><Select label="Velocidad" defaultValue="1" onChange={(e) => { ref.current!.playbackRate = ref.current!.defaultPlaybackRate = Number(e.target.value); }} options={SPEEDS} /></div>
       </div>
+      {next}
       <section className="card stack">
         {v.description && <p style={{ whiteSpace: 'pre-line' }}>{v.description}</p>}
         <dl className="facts"><div><dt>Nivel</dt><dd>{DIFFICULTY[v.difficulty]}</dd></div>{v.equipment && <div><dt>Qué necesitás</dt><dd>{v.equipment}</dd></div>}</dl>

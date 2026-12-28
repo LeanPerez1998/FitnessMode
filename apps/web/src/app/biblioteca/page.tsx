@@ -1,7 +1,7 @@
 'use client';
 import { DIFFICULTIES, type LibraryDto, type LibraryItemDto } from '@fm/domain';
 import { useState } from 'react';
-import { VideoGrid } from '@/components/library';
+import { ProgramGrid, VideoGrid } from '@/components/library';
 import { StudentShell } from '@/components/student';
 import { Chips, Notice, Select } from '@/components/ui';
 import { useApi } from '@/lib/api';
@@ -36,6 +36,7 @@ function Library() {
       {items.length > 0 && (
         <>
           {!filtering && watching.length > 0 && <section className="stack" style={{ gap: 12 }}><h2>Seguir viendo</h2><VideoGrid items={watching.slice(0, 4)} /></section>}
+          {!filtering && data!.programs.length > 0 && <section className="stack" style={{ gap: 12 }}><h2>Programas y series</h2><ProgramGrid programs={data!.programs} items={items} /></section>}
           <Chips label="Mostrar" value={tab} onChange={setTab} options={[{ value: 'all', label: 'Todos', count: items.length }, { value: 'favorites', label: 'Favoritos', count: items.filter(TABS.favorites).length }, { value: 'completed', label: 'Completados', count: items.filter(TABS.completed).length }]} />
           <details open={Object.values(filter).some(Boolean) || undefined}><summary>Filtrar por disciplina, profesor, nivel o duración</summary><div className="filters" style={{ marginTop: 12 }}>
             {disciplines.length > 1 && <Select label="Disciplina" value={filter.discipline} onChange={set('discipline')} options={[['', 'Todas'], ...disciplines.map((d) => [d, d])]} />}

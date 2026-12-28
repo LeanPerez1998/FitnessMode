@@ -144,7 +144,7 @@ describe('revisión', () => {
     await admin.put(`/api/admin/videos/${id}`).send({ ...details, teacherId, serviceIds: [] }).expect(400);
 
     const [basic, vip] = [await student('ana', pack), await student('eva', await packOf('Premium', premium))];
-    expect((await basic.c.get('/api/library').expect(200)).body).toEqual({ included: true, items: [] });
+    expect((await basic.c.get('/api/library').expect(200)).body).toEqual({ included: true, items: [], programs: [] });
     await basic.c.get(`/api/library/${id}`).expect(403);
     expect((await watch(vip.c, id)).teacher).toBe('caro@profes.test');
   });
@@ -162,7 +162,7 @@ describe('biblioteca', () => {
     const v = await watch(ana.c, id);
     await t.client().get(v.playback.url).expect(200);
 
-    expect((await sin.c.get('/api/library').expect(200)).body).toEqual({ included: false, items: [] });
+    expect((await sin.c.get('/api/library').expect(200)).body).toEqual({ included: false, items: [], programs: [] });
     for (const path of [`library/${id}`, `videos/${id}/poster`]) await sin.c.get(`/api/${path}`).expect(403);
     await t.client().get(`/api/library/${id}`).expect(401);
     await ana.c.get('/api/admin/videos').expect(403);

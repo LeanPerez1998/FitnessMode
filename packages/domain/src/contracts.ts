@@ -506,5 +506,29 @@ export interface LibraryDto {
   /** El plan incluye alguna biblioteca. */
   included: boolean;
   items: LibraryItemDto[];
+  programs: LibraryProgramDto[];
+}
+/** Sus videos están en `items` de la biblioteca: ahí va también el avance. */
+export interface LibraryProgramDto {
+  id: string;
+  title: string;
+  description: string | null;
+  difficulty: Difficulty;
+  weeks: number | null;
+  videos: { id: string; week: number | null }[];
 }
 export interface LibraryVideoDto extends LibraryItemDto { description: string | null; equipment: string | null; playback: VideoPlaybackDto }
+
+export const PROGRAM_MAX_WEEKS = 12;
+export const PROGRAM_MAX_VIDEOS = 100;
+export interface ProgramVideoDto { id: string; title: string; status: VideoStatus; seconds: number | null; poster: string | null; services: Person[]; week: number | null }
+/** Videos en orden. Con semanas es un programa ("Core en 4 semanas"); sin semanas, una serie. */
+export interface ProgramDto {
+  id: string;
+  published: boolean;
+  title: string;
+  description: string | null;
+  difficulty: Difficulty;
+  weeks: number | null;
+  videos: ProgramVideoDto[];
+}

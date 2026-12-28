@@ -1,5 +1,6 @@
 'use client';
 import { DIFFICULTIES, VIDEO_STATUSES, type VideoDto, type VideoOptionsDto, type VideoPlaybackDto, type VideosPageDto, type VideoStatus } from '@fm/domain';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { api, query, shortDate, useApi, useCan, value } from '@/lib/api';
@@ -31,7 +32,7 @@ export function Videos({ area }: { area: Area }) {
   const all = data ? Object.values(data.counts).reduce((a, b) => a + b, 0) : undefined;
   return (
     <div className="stack">
-      <div><h1>{staff ? 'Videos' : 'Mis videos'}</h1><p className="muted">{staff ? 'Subí clases grabadas y revisá las de los profesores antes de publicarlas.' : 'Subí tus clases grabadas y mandalas a revisión. El equipo las publica en la biblioteca.'}</p></div>
+      <div className="row between"><div><h1>{staff ? 'Videos' : 'Mis videos'}</h1><p className="muted">{staff ? 'Subí clases grabadas y revisá las de los profesores antes de publicarlas.' : 'Subí tus clases grabadas y mandalas a revisión. El equipo las publica en la biblioteca.'}</p></div>{staff && <Link className="btn secondary" href="/admin/videos/programas">Programas y series</Link>}</div>
       {staff && options?.services.length === 0 && <Notice tone="warning">No hay ninguna biblioteca. Creá un servicio de tipo “Biblioteca on-demand” en Paquetes y sumalo a los planes: sin eso nadie puede ver los videos.</Notice>}
       {edit && <Drop onFiles={(files) => uploadFiles(area, files)} />}
       {jobs.length > 0 && (

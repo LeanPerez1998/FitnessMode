@@ -1,4 +1,4 @@
-import type { LibraryItemDto } from '@fm/domain';
+import type { LibraryItemDto, LibraryProgramDto } from '@fm/domain';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { DIFFICULTY } from '@/lib/labels';
@@ -17,11 +17,38 @@ export const Thumb = ({ poster, seconds, seen = 0 }: { poster: string | null; se
   </span>
 );
 
-export const VideoGrid = ({ items }: { items: LibraryItemDto[] }) => (
+/** Con programa, el reproductor sabe cuál sigue. */
+export const videoHref = (id: string, program?: string) => `/biblioteca/${id}${program ? `?programa=${program}` : ''}`;
+export const programKind = (weeks: number | null, videos: number) => `${weeks ? `Programa de ${weeks} semanas` : 'Serie'} · ${videos} ${videos === 1 ? 'video' : 'videos'}`;
+
+/** Suma a cada video del programa su avance, que está en la biblioteca. */
+export function programProgress(p: LibraryProgramDto, items: LibraryItemDto[]) {
+  const byId = new Map(items.map((v) => [v.id, v]));
+  const videos = p.videos.flatMap(({ id, week }) => { const v = byId.get(id); return v ? [{ ...v, week }] : []; });
+  return { videos, done: videos.filter((v) => v.completed).length, next: videos.find((v) => !v.completed), started: videos.some((v) => v.completed || v.position > 0) };
+}
+
+export const ProgramGrid = ({ programs, items }: { programs: LibraryProgramDto[]; items: LibraryItemDto[] }) => (
+  <ul className="videos">
+    {programs.map((p) => {
+      const { videos, done, next, started } = programProgress(p, items);
+      return (
+        <li key={p.id}>
+          <Link href={`/biblioteca/programa/${p.id}`}>
+            <Thumb poster={videos.find((v) => v.poster)?.poster ?? null} seconds={null} seen={videos.length ? done / videos.length : 0} />
+            <span><strong style={{ fontWeight: 600 }}>{p.title}</strong><small>{programKind(p.weeks, videos.length)}</small>{started && <small>{next ? `Completaste ${done} de ${videos.length}` : 'Completado'}</small>}</span>
+          </Link>
+        </li>
+      );
+    })}
+  </ul>
+);
+
+export const VideoGrid = ({ items, program }: { items: LibraryItemDto[]; program?: string }) => (
   <ul className="videos">
     {items.map((v) => (
       <li key={v.id}>
-        <Link href={`/biblioteca/${v.id}`}>
+        <Link href={videoHref(v.id, program)}>
           <Thumb poster={v.poster} seconds={v.seconds} seen={v.position && v.seconds ? v.position / v.seconds : v.completed ? 1 : 0} />
           <span>
             <strong style={{ fontWeight: 600 }}>{v.title}</strong>

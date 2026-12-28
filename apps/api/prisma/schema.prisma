@@ -646,6 +646,7 @@ model Video {
   services     Service[]
   poster       VideoPoster?
   views        VideoView[]
+  programs     ProgramVideo[]
 
   @@index([status, publishedAt])
   @@index([teacherId])
@@ -671,5 +672,29 @@ model VideoView {
   video       Video     @relation(fields: [videoId], references: [id], onDelete: Cascade)
 
   @@id([userId, videoId])
+  @@index([videoId])
+}
+
+// Videos en orden. Con weeks es un programa por semanas; sin weeks, una serie.
+model Program {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  published   Boolean        @default(false)
+  title       String
+  description String?
+  difficulty  Difficulty     @default(ALL)
+  weeks       Int?
+  createdAt   DateTime       @db.Timestamptz
+  videos      ProgramVideo[]
+}
+
+model ProgramVideo {
+  programId String  @db.Uuid
+  videoId   String  @db.Uuid
+  position  Int
+  week      Int?
+  program   Program @relation(fields: [programId], references: [id], onDelete: Cascade)
+  video     Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+
+  @@id([programId, videoId])
   @@index([videoId])
 }

@@ -12,6 +12,7 @@ import type { Prisma } from './generated/client.js';
 import { fail } from './http.js';
 import { Mailer } from './mail.js';
 import { PlansService } from './plans.service.js';
+import { ProgramsService } from './programs.service.js';
 import { VideoStore, type Asset } from './video-store.js';
 
 const person = { select: { id: true, name: true } } as const;
@@ -53,7 +54,7 @@ const toItem = (v: Row, m?: Mark): LibraryItemDto => ({
 export class VideosService {
   constructor(
     private readonly db: Db, private readonly clock: Clock, private readonly store: VideoStore, private readonly bookings: BookingsService,
-    private readonly plans: PlansService, private readonly mailer: Mailer, @Inject(CONFIG) private readonly config: Config,
+    private readonly plans: PlansService, private readonly mailer: Mailer, private readonly programs: ProgramsService, @Inject(CONFIG) private readonly config: Config,
   ) {}
 
   private needStore() {
@@ -242,13 +243,13 @@ export class VideosService {
   async library(userId: string): Promise<LibraryDto> {
     this.needStore();
     const ids = await this.libraries(userId);
-    if (!ids.length) return { included: false, items: [] };
+    if (!ids.length) return { included: false, items: [], programs: [] };
     const [rows, marks] = await Promise.all([
       this.db.video.findMany({ where: { status: 'PUBLISHED', services: { some: { id: { in: ids } } } }, include, orderBy: { publishedAt: 'desc' } }),
       this.db.videoView.findMany({ where: { userId } }),
     ]);
     const mine = new Map(marks.map((m) => [m.videoId, m]));
-    return { included: true, items: rows.map((v) => toItem(v, mine.get(v.id))) };
+    return { included: true, items: rows.map((v) => toItem(v, mine.get(v.id))), programs: await this.programs.library(rows.map((v) => v.id)) };
   }
 
   private async watchable(userId: string, id: string): Promise<Row> {

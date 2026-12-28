@@ -21,6 +21,8 @@ import { LiveController } from './live.controller.js';
 import { LiveService } from './live.service.js';
 import { Mailer } from './mail.js';
 import { PlansService } from './plans.service.js';
+import { ProgramsController } from './programs.controller.js';
+import { ProgramsService } from './programs.service.js';
 import { CatalogController, ContactsController, DashboardController, PaymentsController, TeamController, UsersController } from './portal.controller.js';
 import { TeachersService } from './teachers.service.js';
 import { TeamService } from './team.service.js';
@@ -50,12 +52,12 @@ class SystemController {
 @Module({
   controllers: [SystemController, AuthController, AdminController, CompanyController, DashboardController, UsersController, PaymentsController, CatalogController, ContactsController, TeamController,
     AgendaController, TeachersController, SettingsController, TeacherController, StudentAgendaController, LiveController,
-    AdminVideosController, TeacherVideosController, LibraryController, VideoFilesController],
+    AdminVideosController, TeacherVideosController, LibraryController, VideoFilesController, ProgramsController],
   providers: [
     { provide: CONFIG, useFactory: () => loadConfig() },
     { provide: APP_GUARD, useClass: AuthGuard },
     Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService, PlansService, UsersService, CatalogService, ContactsService, TeamService, DashboardService,
-    BookingsService, AgendaService, TeachersService, LiveService, VideosService, LocalVideoStore, { provide: VideoStore, useExisting: LocalVideoStore },
+    BookingsService, AgendaService, TeachersService, LiveService, VideosService, ProgramsService, LocalVideoStore, { provide: VideoStore, useExisting: LocalVideoStore },
   ],
 })
 export class AppModule {}
