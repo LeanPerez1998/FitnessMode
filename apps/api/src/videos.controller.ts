@@ -181,7 +181,7 @@ export class VideoFilesController {
     return new StreamableFile(await this.videos.poster(auth.userId, id, staff), { type: 'image/jpeg' });
   }
 
-  // Lo que sigue imita al proveedor de video: el permiso va en el enlace, igual que en Mux o Cloudflare.
+  // Lo que sigue imita al proveedor de video: el permiso va en el enlace, igual que en Mux.
   @Public() @Put('files/:token')
   write(@Param('token') token: string, @Req() req: Request) {
     return this.files.write(token, req);

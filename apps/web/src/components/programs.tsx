@@ -163,7 +163,7 @@ function Editor({ program }: { program?: ProgramDto }) {
 function Picker({ taken, weeks, target, onTarget, onAdd }: { taken: string[]; weeks: number | null; target: number; onTarget: (w: number) => void; onAdd: (v: Omit<ProgramVideoDto, 'week'>) => void }) {
   const [q, setQ] = useState('');
   const { data, error } = useApi<VideosPageDto>(`/admin/videos?${query({ q })}`);
-  const ready = data?.items.filter((v) => v.status !== 'UPLOADING') ?? [];
+  const ready = data?.items.filter((v) => !['UPLOADING', 'PROCESSING', 'FAILED'].includes(v.status)) ?? [];
   const found = ready.filter((v) => !taken.includes(v.id));
   const full = taken.length >= PROGRAM_MAX_VIDEOS;
   return (

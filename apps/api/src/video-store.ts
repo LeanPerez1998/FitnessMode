@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import { jwtVerify, SignJWT } from 'jose';
 import { createWriteStream } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { mkdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -13,26 +14,37 @@ import { deriveKey } from './crypto.js';
 import { Clock } from './db.js';
 import { fail } from './http.js';
 
-export interface Asset { assetId: string; size: number; contentType: string }
+export interface NewAsset { size: number; contentType: string; title: string }
+/** playbackId: con qué se reproduce, si el proveedor usa otro identificador. */
+export interface Asset { assetId: string; playbackId: string | null; size: number; contentType: string; seconds: number | null }
+export interface Upload { assetId: string; upload: VideoUploadDto }
+/** Un archivo que ya llegó. seconds null: el proveedor no sabe cuánto dura. */
+export interface Stored { assetId: string; playbackId: string | null; state: 'PROCESSING' | 'READY' | 'FAILED'; seconds: number | null }
 
 /**
- * Dónde se guardan y desde dónde se reproducen los videos. Falta elegir el proveedor (Mux o Cloudflare Stream):
- * cuando se elija, se implementa esta clase y el resto de la app no cambia.
+ * Dónde se guardan y desde dónde se reproducen los videos. Con las claves de Mux se usa Mux
+ * (mux-video-store.ts); sin ellas, el simulado de abajo.
  */
 export abstract class VideoStore {
   /** Sin proveedor, la app funciona igual y no muestra los videos. */
   abstract readonly enabled: boolean;
-  /** Permiso para mandar el archivo directo al proveedor, desde donde haya quedado. */
-  abstract upload(asset: Asset): Promise<VideoUploadDto>;
-  /** El archivo llegó entero y ya se puede ver. */
-  abstract ready(asset: Asset): Promise<boolean>;
+  /** Permiso para mandar el archivo directo al proveedor. */
+  abstract create(asset: NewAsset): Promise<Upload>;
+  /** Para seguir una carga desde donde haya quedado. Si venció devuelve otra, con otro assetId. */
+  abstract resume(asset: Asset & NewAsset): Promise<Upload>;
+  /** Cierra la carga. null: el archivo todavía no llegó entero. */
+  abstract finish(asset: Asset): Promise<Stored | null>;
+  /** Cómo va el procesamiento. */
+  abstract check(asset: Asset): Promise<Stored>;
   /** Enlace que vence, para que no sirva compartirlo. */
   abstract playback(asset: Asset): Promise<VideoPlaybackDto>;
-  abstract remove(assetId: string): Promise<void>;
+  /** Imagen JPEG, por si el navegador que lo subió no pudo sacarla. */
+  abstract poster(asset: Asset): Promise<Uint8Array<ArrayBuffer> | null>;
+  abstract remove(asset: Asset): Promise<void>;
 }
 
-const CHUNK = 8 * 1024 * 1024;
-const HOURS = 60 * 60_000;
+export const CHUNK = 8 * 1024 * 1024;
+export const HOURS = 60 * 60_000;
 type Use = 'upload' | 'play';
 
 /** Proveedor simulado: guarda los archivos en el disco, sin convertirlos. Solo para desarrollo y pruebas. */
@@ -54,24 +66,28 @@ export class LocalVideoStore extends VideoStore {
   private path = (assetId: string) => join(this.dir, assetId);
   private received = (assetId: string) => stat(this.path(assetId)).then((s) => s.size, () => 0);
 
-  private async link(use: Use, a: Asset, ttl: number) {
+  private async link(use: Use, a: { assetId: string; size: number; contentType: string }, ttl: number) {
     const expiresAt = new Date(this.clock.now().getTime() + ttl);
     const token = await new SignJWT({ use, size: a.size, type: a.contentType }).setProtectedHeader({ alg: 'HS256' }).setSubject(a.assetId).setExpirationTime(expiresAt).sign(this.key);
     return { url: `/api/videos/files/${token}`, expiresAt: expiresAt.toISOString() };
   }
 
-  private async open(token: string, use: Use): Promise<Asset> {
+  private async open(token: string, use: Use): Promise<{ assetId: string; size: number; contentType: string }> {
     const claims = this.enabled && await jwtVerify(token, this.key, { algorithms: ['HS256'], currentDate: this.clock.now() }).then((r) => r.payload, () => null);
     if (!claims || claims.use !== use) throw fail(403, 'BAD_LINK', 'El enlace venció. Volvé a abrir el video.');
     return { assetId: claims.sub!, size: claims.size as number, contentType: claims.type as string };
   }
 
-  async upload(a: Asset): Promise<VideoUploadDto> {
-    return { url: (await this.link('upload', a, 24 * HOURS)).url, offset: await this.received(a.assetId), chunk: CHUNK };
+  create = (a: NewAsset) => this.resume({ ...a, assetId: randomUUID() });
+  async resume(a: { assetId: string; size: number; contentType: string }): Promise<Upload> {
+    return { assetId: a.assetId, upload: { url: (await this.link('upload', a, 24 * HOURS)).url, offset: await this.received(a.assetId), chunk: CHUNK } };
   }
-  ready = async (a: Asset) => (await this.received(a.assetId)) === a.size;
-  playback = (a: Asset) => this.link('play', a, 4 * HOURS);
-  remove = (assetId: string) => rm(this.path(assetId), { force: true });
+  finish = async (a: Asset) => ((await this.received(a.assetId)) === a.size ? this.check(a) : null);
+  // No convierte: queda listo al llegar.
+  check = async (a: Asset): Promise<Stored> => ({ assetId: a.assetId, playbackId: null, state: 'READY', seconds: null });
+  playback = async (a: Asset): Promise<VideoPlaybackDto> => ({ ...(await this.link('play', a, 4 * HOURS)), hls: false });
+  poster = async () => null;
+  remove = (a: Asset) => rm(this.path(a.assetId), { force: true });
 
   // --- Lo que haría el servidor del proveedor ---
 

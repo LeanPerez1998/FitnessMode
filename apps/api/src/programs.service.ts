@@ -55,7 +55,7 @@ export class ProgramsService {
       const before = id ? await this.lock(tx, id) : null;
       const switched = data.published !== (before?.published ?? false);
       if (switched && !approve) throw fail(403, 'FORBIDDEN', 'No tenés permiso para publicar. Pedíselo a un administrador.');
-      const found = await tx.video.findMany({ where: { id: { in: videos.map((v) => v.id) }, status: { not: 'UPLOADING' } }, select: { status: true } });
+      const found = await tx.video.findMany({ where: { id: { in: videos.map((v) => v.id) }, status: { notIn: ['UPLOADING', 'PROCESSING', 'FAILED'] } }, select: { status: true } });
       if (found.length !== videos.length) throw fail(400, 'BAD_ITEMS', 'Hay un video que ya no existe. Actualizá la página.');
       if (data.published && !found.some((v) => v.status === 'PUBLISHED')) throw fail(400, 'EMPTY', 'Para publicarlo tiene que incluir al menos un video publicado.');
       const saved = before ? await tx.program.update({ where: { id: before.id }, data }) : await tx.program.create({ data: { ...data, createdAt: this.clock.now() } });

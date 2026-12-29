@@ -123,7 +123,12 @@ const put = (url: string, from: number, part: Blob, total: number, signal: Abort
   x.upload.onprogress = (e) => onSent(e.loaded);
   x.onloadend = () => {
     signal.removeEventListener('abort', abort);
-    if (x.status === 200) resolve(JSON.parse(x.responseText).offset); else reject(new Error(`HTTP ${x.status}`));
+    // Mux responde 308 hasta la última parte y dice cuánto guardó, que puede ser menos de lo que se mandó.
+    if (x.status === 308) {
+      const last = /-(\d+)$/.exec(x.getResponseHeader('range') ?? '')?.[1];
+      resolve(last === undefined ? 0 : Number(last) + 1);
+    } else if (x.status === 200 || x.status === 201) resolve(url.startsWith('/') ? JSON.parse(x.responseText).offset : total);
+    else reject(new Error(`HTTP ${x.status}`));
   };
   x.send(part);
 });

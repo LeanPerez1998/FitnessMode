@@ -27,6 +27,7 @@ import { CatalogController, ContactsController, DashboardController, PaymentsCon
 import { TeachersService } from './teachers.service.js';
 import { TeamService } from './team.service.js';
 import { UsersService } from './users.service.js';
+import { muxKeys, MuxVideoStore } from './mux-video-store.js';
 import { LocalVideoStore, VideoStore } from './video-store.js';
 import { AdminVideosController, LibraryController, TeacherVideosController, VideoFilesController } from './videos.controller.js';
 import { VideosService } from './videos.service.js';
@@ -57,7 +58,10 @@ class SystemController {
     { provide: CONFIG, useFactory: () => loadConfig() },
     { provide: APP_GUARD, useClass: AuthGuard },
     Db, Clock, Mailer, AuditService, AuthService, Cookies, CompaniesService, PlansService, UsersService, CatalogService, ContactsService, TeamService, DashboardService,
-    BookingsService, AgendaService, TeachersService, LiveService, VideosService, ProgramsService, LocalVideoStore, { provide: VideoStore, useExisting: LocalVideoStore },
+    BookingsService, AgendaService, TeachersService, LiveService, VideosService, ProgramsService, LocalVideoStore, {
+      provide: VideoStore, inject: [CONFIG, Clock, LocalVideoStore],
+      useFactory: (config: Config, clock: Clock, local: LocalVideoStore) => { const keys = muxKeys(config); return keys ? new MuxVideoStore(keys, config.WEB_URL, clock) : local; },
+    },
   ],
 })
 export class AppModule {}

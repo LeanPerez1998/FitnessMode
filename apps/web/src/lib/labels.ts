@@ -40,6 +40,7 @@ export const BOOKING: Record<BookingStatus, { label: string; tone: Tone }> = {
 export const WEEKDAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 export const VIDEO_STATUS: Record<VideoStatus, { label: string; plural: string; tone: Tone }> = {
   REVIEW: { label: 'Por revisar', plural: 'Por revisar', tone: 'warning' }, UPLOADING: { label: 'Carga sin terminar', plural: 'Sin terminar', tone: 'neutral' },
+  PROCESSING: { label: 'Procesando', plural: 'Procesando', tone: 'info' }, FAILED: { label: 'No se pudo procesar', plural: 'Con error', tone: 'error' },
   DRAFT: { label: 'Borrador', plural: 'Borradores', tone: 'info' }, PUBLISHED: { label: 'Publicado', plural: 'Publicados', tone: 'success' },
   REJECTED: { label: 'Necesita cambios', plural: 'Con cambios pedidos', tone: 'error' }, ARCHIVED: { label: 'Retirado', plural: 'Retirados', tone: 'neutral' },
 };

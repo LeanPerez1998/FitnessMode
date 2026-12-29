@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { duration, programProgress, videoHref } from '@/components/library';
 import { StudentShell } from '@/components/student';
+import { VideoPlayer } from '@/components/video-player';
 import { Button, Icon, Notice, Pill, Select } from '@/components/ui';
 import { api, ApiError, useApi } from '@/lib/api';
 import { DIFFICULTY } from '@/lib/labels';
@@ -52,7 +53,7 @@ function Next({ id, program }: { id: string; program: string }) {
 
 function Player({ video: v, onBlocked, next }: { video: LibraryVideoDto; onBlocked: (reason: string) => void; next: ReactNode }) {
   const ref = useRef<HTMLVideoElement>(null);
-  const [src, setSrc] = useState(v.playback.url);
+  const [source, setSource] = useState(v.playback);
   const [state, setState] = useState({ completed: v.completed, favorite: v.favorite });
   const [resumed, setResumed] = useState(v.position > 0);
   const [failed, setFailed] = useState<string>();
@@ -85,7 +86,7 @@ function Player({ video: v, onBlocked, next }: { video: LibraryVideoDto; onBlock
     if (Date.now() - renewed.current < 60_000) return setBroken(true);
     renewed.current = Date.now();
     start.current = ref.current?.currentTime || start.current;
-    try { setSrc((await api<LibraryVideoDto>(`/library/${v.id}`)).playback.url); } catch (e) { onBlocked((e as Error).message); }
+    try { setSource((await api<LibraryVideoDto>(`/library/${v.id}`)).playback); } catch (e) { onBlocked((e as Error).message); }
   };
   const toggle = async (what: 'completed' | 'favorite') => {
     const on = !state[what];
@@ -95,8 +96,8 @@ function Player({ video: v, onBlocked, next }: { video: LibraryVideoDto; onBlock
   };
   return (
     <>
-      <video ref={ref} className="player" src={src} poster={v.poster ?? undefined} controls playsInline preload="metadata" controlsList="nodownload" aria-label={v.title}
-        onLoadedMetadata={(e) => { if (start.current) e.currentTarget.currentTime = start.current; }} onPlay={() => setResumed(false)} onPause={report} onEnded={report} onError={renew} />
+      <VideoPlayer ref={ref} source={source} poster={v.poster ?? undefined} controlsList="nodownload" aria-label={v.title}
+        onLoadedMetadata={(e) => { if (start.current) e.currentTarget.currentTime = start.current; }} onPlay={() => setResumed(false)} onPause={report} onEnded={report} onFail={renew} />
       {broken && <Notice>No pudimos reproducir el video en este navegador. Probá con otro, o avisanos.</Notice>}
       {failed && <Notice>{failed}</Notice>}
       {resumed && <Notice tone="info">Seguís desde {duration(v.position)}. <button type="button" className="link" onClick={() => { start.current = 0; ref.current!.currentTime = 0; setResumed(false); }}>Empezar de nuevo</button></Notice>}

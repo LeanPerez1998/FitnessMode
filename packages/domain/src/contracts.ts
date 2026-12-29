@@ -447,10 +447,10 @@ export interface LiveRoomState { timer: { label: string | null; seconds: number;
 // --- Videos pregrabados ---
 
 /**
- * UPLOADING: falta que llegue el archivo. DRAFT: listo para completar. REVIEW: un profesor pidió publicarlo.
+ * UPLOADING: falta que llegue el archivo. PROCESSING: el proveedor lo está convirtiendo. FAILED: no pudo. DRAFT: listo para completar. REVIEW: un profesor pidió publicarlo.
  * REJECTED: volvió al profesor con un comentario. ARCHIVED: se retiró de la biblioteca.
  */
-export const VIDEO_STATUSES = ['REVIEW', 'UPLOADING', 'DRAFT', 'PUBLISHED', 'REJECTED', 'ARCHIVED'] as const;
+export const VIDEO_STATUSES = ['REVIEW', 'UPLOADING', 'PROCESSING', 'FAILED', 'DRAFT', 'PUBLISHED', 'REJECTED', 'ARCHIVED'] as const;
 export type VideoStatus = (typeof VIDEO_STATUSES)[number];
 export const VIDEO_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
 export const VIDEO_MAX_BYTES = 10 * 1024 ** 3;
@@ -485,7 +485,8 @@ export interface VideoOptionsDto { services: Person[]; teachers: Person[] }
 
 /** A dónde mandar el archivo, desde qué byte seguir y de a cuánto. */
 export interface VideoUploadDto { url: string; offset: number; chunk: number }
-export interface VideoPlaybackDto { url: string; expiresAt: string }
+/** hls: es una lista de reproducción que adapta la calidad a la conexión, no un archivo. */
+export interface VideoPlaybackDto { url: string; expiresAt: string; hls: boolean }
 
 export interface LibraryItemDto {
   id: string;

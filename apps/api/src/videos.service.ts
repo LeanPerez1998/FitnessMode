@@ -3,7 +3,6 @@ import {
   pickCover, VIDEO_DONE, VIDEO_STATUSES, type Difficulty, type LibraryDto, type LibraryItemDto, type LibraryVideoDto, type VideoDto, type VideoOptionsDto,
   type VideoPlaybackDto, type VideosPageDto, type VideoStatus, type VideoUploadDto,
 } from '@fm/domain';
-import { randomUUID } from 'node:crypto';
 import { audit } from './audit.js';
 import { BookingsService } from './bookings.service.js';
 import { CONFIG, type Config } from './config.js';
@@ -13,7 +12,7 @@ import { fail } from './http.js';
 import { Mailer } from './mail.js';
 import { PlansService } from './plans.service.js';
 import { ProgramsService } from './programs.service.js';
-import { VideoStore, type Asset } from './video-store.js';
+import { VideoStore, type Asset, type Stored } from './video-store.js';
 
 const person = { select: { id: true, name: true } } as const;
 const include = {
@@ -33,11 +32,12 @@ export interface VideoInput {
 }
 
 const PAGE = 24;
-const OPEN: VideoStatus[] = ['UPLOADING', 'DRAFT', 'REJECTED'];
+const OPEN: VideoStatus[] = ['UPLOADING', 'PROCESSING', 'FAILED', 'DRAFT', 'REJECTED'];
+const AFTER = { PROCESSING: 'PROCESSING', READY: 'DRAFT', FAILED: 'FAILED' } as const;
 const onDemand = { kind: 'ON_DEMAND', active: true } as const;
 const nameOf = (u: { name: string | null; email: string }) => u.name ?? u.email;
 const posterOf = (v: { id: string; poster: object | null }) => (v.poster ? `/api/videos/${v.id}/poster` : null);
-const asset = (v: { assetId: string; size: bigint; contentType: string }): Asset => ({ assetId: v.assetId, size: Number(v.size), contentType: v.contentType });
+const asset = (v: Row): Asset & { title: string } => ({ assetId: v.assetId, playbackId: v.playbackId, size: Number(v.size), contentType: v.contentType, seconds: v.seconds, title: v.title });
 
 const toDto = (v: Row): VideoDto => ({
   id: v.id, status: v.status, title: v.title, description: v.description, discipline: v.discipline, difficulty: v.difficulty, equipment: v.equipment,
@@ -81,6 +81,7 @@ export class VideosService {
   // --- Carga y edición ---
 
   async list(actor: Actor, { status, q, page }: { status?: VideoStatus; q?: string; page: number }): Promise<VideosPageDto> {
+    await this.sync(this.own(actor));
     const contains = { contains: q, mode: 'insensitive' as const };
     const base: Prisma.VideoWhereInput = { ...this.own(actor), ...(q && { OR: [{ title: contains }, { discipline: contains }, { teacher: { user: { name: contains } } }] }) };
     const where = { ...base, status };
@@ -105,14 +106,15 @@ export class VideosService {
     this.needStore();
     const libraries = await this.db.service.findMany({ where: onDemand, select: { id: true } });
     const title = input.fileName.replace(/\.[^.]+$/, '').replaceAll('_', ' ').trim().slice(0, 120) || 'Video sin título';
+    const { assetId, upload } = await this.store.create({ ...input, title });
     const v = await this.db.video.create({
       data: {
-        ...input, title, assetId: randomUUID(), uploadedById: actor.userId, teacherId: actor.teacher ? actor.userId : null, createdAt: this.clock.now(),
+        ...input, title, assetId, uploadedById: actor.userId, teacherId: actor.teacher ? actor.userId : null, createdAt: this.clock.now(),
         // Con una sola biblioteca no hay qué elegir. Con varias, lo decide el equipo antes de publicar.
         services: libraries.length === 1 ? { connect: libraries } : undefined,
       },
     });
-    return { id: v.id, upload: await this.store.upload(asset(v)) };
+    return { id: v.id, upload };
   }
 
   /** Para retomar una carga cortada. */
@@ -120,18 +122,40 @@ export class VideosService {
     this.needStore();
     const v = await this.find(this.db, id, actor);
     this.expect(v, 'UPLOADING');
-    return this.store.upload(asset(v));
+    const { assetId, upload } = await this.store.resume(asset(v));
+    if (assetId !== v.assetId) await this.db.video.updateMany({ where: { id, assetId: v.assetId }, data: { assetId } });
+    return upload;
   }
 
   async uploaded(actor: Actor, id: string, input: { seconds: number | null; poster: Uint8Array<ArrayBuffer> | null }): Promise<void> {
     this.needStore();
     const v = await this.find(this.db, id, actor);
     if (v.status !== 'UPLOADING') return;
-    if (!(await this.store.ready(asset(v)))) throw fail(409, 'NOT_READY', 'El video todavía no llegó completo.');
+    const stored = await this.store.finish(asset(v));
+    if (!stored) throw fail(409, 'NOT_READY', 'El video todavía no llegó completo.');
+    await this.settle(v, stored, input);
+  }
+
+  /** Guarda en qué quedó el archivo. Si otro pedido ya lo hizo, no cambia nada. */
+  private async settle(v: Row, s: Stored, seen: { seconds: number | null; poster: Uint8Array<ArrayBuffer> | null }) {
+    const poster = seen.poster ?? (s.state === 'READY' && !v.poster ? await this.store.poster({ ...asset(v), ...s }) : null);
     await this.db.$transaction(async (tx) => {
-      const { count } = await tx.video.updateMany({ where: { id, status: 'UPLOADING' }, data: { status: 'DRAFT', seconds: input.seconds } });
-      if (count && input.poster) await tx.videoPoster.create({ data: { videoId: id, data: input.poster } });
+      const { count } = await tx.video.updateMany({
+        where: { id: v.id, status: v.status, assetId: v.assetId },
+        data: { status: AFTER[s.state], assetId: s.assetId, playbackId: s.playbackId, seconds: s.seconds ?? seen.seconds },
+      });
+      if (count && poster) await tx.videoPoster.create({ data: { videoId: v.id, data: poster } });
     });
+  }
+
+  /** Pregunta por los que se están procesando. Si el proveedor no responde, la lista se ve igual. */
+  private async sync(where: Prisma.VideoWhereInput) {
+    if (!this.store.enabled) return;
+    const rows = await this.db.video.findMany({ where: { ...where, status: 'PROCESSING' }, include, take: 10, orderBy: { id: 'asc' } });
+    await Promise.allSettled(rows.map(async (v) => {
+      const s = await this.store.check(asset(v));
+      if (s.state !== 'PROCESSING') await this.settle(v, s, { seconds: v.seconds, poster: null });
+    }));
   }
 
   async update(actor: Actor, id: string, { serviceIds, teacherId, ...input }: VideoInput): Promise<void> {
@@ -161,16 +185,16 @@ export class VideosService {
 
   /** all: también lo que subieron otros y lo que se retiró de la biblioteca. */
   async remove(actor: Actor, id: string, all = false): Promise<void> {
-    const assetId = await this.db.$transaction(async (tx) => {
+    await this.db.$transaction(async (tx) => {
       const v = await this.lock(tx, id, actor);
       const mine = actor.teacher || v.uploadedById === actor.userId;
       if (!all && (!mine || !OPEN.includes(v.status))) throw fail(actor.teacher ? 409 : 403, 'NOT_YOURS', 'No podés borrar este video. Pedíselo a un administrador.');
       if (v.status === 'PUBLISHED' || v.status === 'REVIEW') throw fail(409, 'BAD_STATUS', v.status === 'REVIEW' ? 'Está en revisión: publicalo o rechazalo primero.' : 'Retiralo de la biblioteca antes de borrarlo.');
       await tx.video.delete({ where: { id } });
       await audit(tx, { actorId: actor.userId, action: 'video.deleted', entity: 'Video', entityId: id, before: { name: v.title } });
-      return v.assetId;
+      // Al final y adentro: si el proveedor falla el video sigue en la lista, y no queda un archivo pago sin dueño.
+      await this.store.remove(asset(v));
     });
-    await this.store.remove(assetId);
   }
 
   // --- Revisión y publicación ---
@@ -226,7 +250,7 @@ export class VideosService {
   async preview(actor: Actor, id: string): Promise<VideoPlaybackDto> {
     this.needStore();
     const v = await this.find(this.db, id, actor);
-    if (v.status === 'UPLOADING') throw fail(409, 'NOT_READY', 'El video todavía no llegó completo.');
+    if (v.status === 'UPLOADING' || v.status === 'PROCESSING' || v.status === 'FAILED') throw fail(409, 'NOT_READY', 'El video todavía no está listo.');
     return this.store.playback(asset(v));
   }
 

@@ -17,6 +17,11 @@ const schema = z
     LIVEKIT_URL: z.url().or(z.literal('')).optional(),
     LIVEKIT_API_KEY: z.string().optional(),
     LIVEKIT_API_SECRET: z.string().optional(),
+    // Videos pregrabados. Sin las cuatro: en desarrollo se guardan en el disco, en producción quedan apagados.
+    MUX_TOKEN_ID: z.string().optional(),
+    MUX_TOKEN_SECRET: z.string().optional(),
+    MUX_SIGNING_KEY: z.string().optional(),
+    MUX_PRIVATE_KEY: z.string().optional(),
   });
 
 export type Config = z.infer<typeof schema>;
